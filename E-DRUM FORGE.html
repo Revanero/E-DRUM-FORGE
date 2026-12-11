@@ -1612,7 +1612,7 @@ const d=gp.diag;
 $('#tabHead').textContent=d.bars+' тактов · '+d.notes+' нот'+(gp.meta.tempo?' · '+gp.meta.tempo+' BPM':'');
 $('#tabBadge').textContent=d.notes;
 const rows=[['Текст проекта',hash(s.gp.text)+' · '+s.gp.text.length+' симв.'],['Строк найдено',d.lines],['Систем',d.systems],
-['Строк в системе',d.staff+(s.gp.cfg.lines?' (вручную)':' (авто)']],['Тактов',d.bars],['Нот распознано',d.notes],
+['Строк в системе',d.staff+(s.gp.cfg.lines?' (вручную)':' (авто)')],['Тактов',d.bars],['Нот распознано',d.notes],
 ['Тактов с ручной сеткой',d.fallback],['GM без соответствия',d.unmapped.length?d.unmapped.join(', '):'нет']];
 $('#tabDiag').innerHTML=rows.map(r=>'<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('');
 if(!d.notes){const w=document.createElement('div');w.className='check bad';w.style.marginTop='6px';
