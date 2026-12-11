@@ -535,6 +535,10 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
           <div class="pill"><button data-set="ui.tool" data-val="pen" data-active="ui.tool:pen" title="Перо">✎</button><button data-set="ui.tool" data-val="erase" data-active="ui.tool:erase" title="Ластик">⌫</button>
             <button data-set="ui.tool" data-val="select" data-active="ui.tool:select" title="Выделение">▭</button></div>
           <div class="f" style="flex:0 0 104px"><select data-bind="ui.snap" id="snapA"></select></div>
+          <div class="row" style="flex:0 0 auto" id="hwBpmBar" title=""><span class="lbl">Темп</span>
+            <input class="inp mono" type="number" id="hwBpmVal" min="20" max="400" step="0.5" style="width:64px" title="BPM · Enter — применить">
+            <button class="btn sm" id="hwBpmDn" title="−1 BPM">−</button><button class="btn sm" id="hwBpmUp" title="+1 BPM">＋</button>
+            <span class="chip" id="hwBpmSeg">—</span><button class="btn sm acc" id="hwBpmTab" style="display:none" title="Темп из шапки табулатуры ≠ текущий — подтянуть"></button></div>
           <div class="row" style="flex:0 0 auto"><span class="lbl">Зум</span><input type="range" min="24" max="240" step="2" data-bind="ui.zoom" style="width:78px"></div>
           <button class="btn sm" id="btnFollow">⌖ Плейхед</button><button class="btn sm" id="btnFirst">⇥ Первый удар</button>
           <label class="sw"><input type="checkbox" data-bind="ui.grid"><i></i>Сетка</label>
@@ -616,6 +620,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
             <div id="gpLineMap" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
             <div class="row wrap"><button class="btn sm" id="tabPrev">← Назад</button><span class="chip" id="tabRange">—</span><button class="btn sm" id="tabNext">Вперёд →</button>
               <button class="btn sm" id="tabHere">К позиции</button><button class="btn acc sm" id="tabRebuild">Пересобрать партию из этого файла</button>
+              <button class="btn sm acc" id="tabTempo" title="Записать Tempo из шапки табулатуры в темп-карту проекта">🥁 Темп из табулатуры</button>
               <button class="btn sm" id="tabReplace">📥 Заменить текст табулатуры</button>
               <label class="sw"><input type="checkbox" id="tabRaw" checked><i></i>ASCII</label></div>
             <div id="confList" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
@@ -1059,7 +1064,8 @@ return{n:16,step:(W-4)/16,lead:mn,fallback:true};}
 function parseGP(text,cfg,BTticks){
 const lines=text.split(/\r?\n/),meta={title:'',artist:'',tempo:0};
 lines.forEach(l=>{let m=l.match(/^\s*Title:\s*(.+)$/i);if(m)meta.title=m[1].trim();
-m=l.match(/^\s*Artist:\s*(.+)$/i);if(m)meta.artist=m[1].trim();m=l.match(/^\s*Tempo\s*=\s*([\d.]+)/i);if(m)meta.tempo=parseFloat(m[1])||0;});
+m=l.match(/^\s*Artist:\s*(.+)$/i);if(m)meta.artist=m[1].trim();
+m=l.match(/^\s*(?:Tempo|BPM)\s*[=:]\s*([\d.]+)/i)||(meta.tempo?null:l.match(/^\s*\(\s*(\d{2,3})\s*(?:bpm|BPM)\s*\)/));if(m)meta.tempo=parseFloat(m[1])||0;});
 const tl=lines.filter(isTabLine);
 const diag={lines:tl.length,systems:0,staff:0,bars:0,notes:0,unmapped:[],fallback:0,groups:[]};
 if(!tl.length)return{meta,bars:[],diag};
@@ -1319,7 +1325,8 @@ while(A.ni<A.sc.length&&A.sc[A.ni].sec<=hz){const n=A.sc[A.ni++],w=tc(n.sec);if(
 if(ui.metro){while(A.bi<A.bt.length&&A.bt[A.bi].sec<=hz){const b=A.bt[A.bi++],w=tc(b.sec);if(w>=c.currentTime-.02)click(b.acc,w);}}
 else A.bi=lbs(A.bt,hz);
 if(ui.loop){const r=loopRange(s);if(p>=r[1]-.01){seek(r[0]);return;}}
-if(p>=dur(s)-.01){if(ui.loop){seek(0);return;}A.on=false;stopSrc();stopTm();ui.editPos=dur(s);ui.editTick=s2t(s,ui.editPos);syncTr();}}
+if(p>=dur(s)-.01){if(ui.loop){seek(0);return;}A.on=false;stopSrc();stopTm();ui.editPos=dur(s);ui.editTick=s2t(s,ui.editPos);syncTr();renderHW();}
+else if(A.hwB&&Math.abs(pos()-A.hwB)>=.4){A.hwB=pos();renderHW();}}
 function setRate(v){const p=pos();ui.rate=v;if(A.on){A.p0=p;A.t0=A.ctx.currentTime;if(A.src)A.src.playbackRate.value=v;A.ni=lbs(A.sc,p);A.bi=lbs(A.bt,p);}}
 function loopRange(s){const f=firstSec(s),bs=BT(s)/TPQ*60/(s.bpm||120);
 if(f==null)return[0,bs*4];return[Math.max(0,f-bs),Math.min(dur(s),f+bs*(ui.loopBars||2))];}
@@ -1815,7 +1822,7 @@ function doReduce(h,m,e){const s=cur();if(!s)return;if(!s.notes.Expert.length)re
 pushH();const ex=baked(s,'Expert');if(h)s.notes.Hard=reduce(ex,'Hard');if(m)s.notes.Medium=reduce(ex,'Medium');if(e)s.notes.Easy=reduce(ex,'Easy');
 inval(s);renderAll();resched();toast('Упрощённые партии построены','ok');}
 function renderAll(){renderShell();renderLib();renderTop();renderStats();renderStorage();syncCtl();renderPads();renderPadMap();
-if(hasP()){renderSong();renderTxt();renderCheck();if(ui.tab==='diff')renderDiff();if(ui.tab==='tab')renderTab();
+if(hasP()){renderSong();renderTxt();renderCheck();renderHW();if(ui.tab==='diff')renderDiff();if(ui.tab==='tab')renderTab();
 if(ui.tab==='folder')renderFolder();if(ui.tab==='sync')renderSync();}wdirty=true;}
 
 /* ============ exports ============ */
@@ -1920,7 +1927,8 @@ function tabReport(s,gp,res,fname){const d=gp.diag;
 modal('Табулатура загружена','<div class="fl">'+
 [['Файл',fname],['Текст в проекте',hash(s.gp.text)+' · '+s.gp.text.length+' симв.'],['Строк найдено',d.lines],
 ['Систем / строк в системе',d.systems+' / '+d.staff],['Тактов',d.bars],['Нот распознано',res.notes.length],
-['GM без соответствия',d.unmapped.length?d.unmapped.join(', '):'нет'],['Tempo в шапке',gp.meta.tempo||'не указан']]
+['GM без соответствия',d.unmapped.length?d.unmapped.join(', '):'нет'],['Tempo в шапке',gp.meta.tempo||'не указан'],
+['Темп проекта',(s.tempo&&s.tempo.length>1?s.tempo.map(t=>t.bpm).join(' → '):(s.tempo&&s.tempo[0]?s.tempo[0].bpm:s.bpm))+' BPM']]
 .map(r=>'<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('')+'</div>'+
 (res.notes.length?'<p class="muted" style="font-size:11.5px;margin-top:9px">Партия построена только из этого текста. Никаких встроенных табулатур в студии нет.</p>'
 :'<p style="font-size:11.5px;margin-top:9px;color:var(--warn)">Ноты не распознаны. Открой «Разбор» и укажи число строк в системе и сетку такта вручную — текст сохранён.</p>'),
@@ -1948,6 +1956,7 @@ else{const t=cur();pushH();t.gp={text,cfg:{lines:0,lead:2,grid:0,map:{}}};RT.gp.
 const gp=gpOf(t),res=tabNotes(gp,$('#confPolicy').value,$('#ohPolicy').value);
 t.notes.Expert=res.notes;t.notes.Hard=reduce(res.notes,'Hard');t.notes.Medium=reduce(res.notes,'Medium');t.notes.Easy=reduce(res.notes,'Easy');
 t.source='tab';if(gp.meta.tempo&&!t.tempo.length){t.bpm=gp.meta.tempo;t.tempo=[{tick:0,bpm:gp.meta.tempo}];}
+else applyTabTempo(t,gp,false);
 await addSource(t,f,'tab');invalAudio(t);touch(t);renderAll();prepare(t);tabReport(t,gp,res,f.name);}};
 if(has){modal('Куда загрузить табулатуру?','<p class="muted" style="margin:0 0 9px">Файл <b style="color:#fff">'+esc(f.name)+'</b>. Можно создать новый проект или заменить текст табулатуры в текущем «'+esc(cur().name)+'».</p>',
 [{label:'В текущий проект',cls:'mag',fn:()=>apply('cur')},{label:'Новый проект',cls:'acc',fn:()=>apply('new')},{label:'Отмена',fn:()=>{}}]);}
@@ -1991,6 +2000,7 @@ const text=await f.text();if(detect(text)!=='tab')return toast('Это не по
 pushH();s.gp={text,cfg:{lines:0,lead:2,grid:0,map:{}}};RT.gp.delete(s.id);
 const gp=gpOf(s),res=tabNotes(gp,$('#confPolicy').value,$('#ohPolicy').value);
 if(res.notes.length){s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');s.source='tab';}
+applyTabTempo(s,gp,false);
 await addSource(s,f,'tab');inval(s);renderAll();resched();tabReport(s,gp,res,f.name);};
 ['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)handleFiles(e.dataTransfer.files);});
@@ -2045,6 +2055,32 @@ function renderPads(){const box=$('#pads');box.innerHTML='';
 LANES.forEach(l=>{const b=document.createElement('button');b.className='pad';b.dataset.lane=l.i;b.style.setProperty('--c',l.color);
 b.innerHTML='<span class="k">'+l.key+'</span><span class="cy" id="pcy'+l.i+'"></span><b>'+l.name+'</b><small>'+l.ru+'</small>';
 b.addEventListener('pointerdown',e=>{e.preventDefault();trigger(l.i,l.cym&&(e.shiftKey||ui['c'+l.i]),.95);});box.appendChild(b);});}
+
+/* ============ tempo из табулатуры + темп на хайвее ============ */
+function applyTabTempo(s,gp,notify){if(!s||!gp)return false;const tb=gp.meta.tempo;if(!(tb>=20&&tb<=400))return false;
+const flat=!s.tempo||s.tempo.length<2||(s.tempo.length===2&&Math.abs(s.tempo[0].bpm-s.tempo[1].bpm)<0.05);
+if(flat&&Math.abs((s.bpm||120)-tb)<0.05)return false;
+pushH();s.tempo=[{tick:0,bpm:tb}];s.ts=[{tick:0,num:s.tsNum||4,den:s.tsDen||4}];s.bpm=tb;
+RT.gp.delete(s.id);refreshGuide(s);inval(s);renderAll();resched();
+if(notify!==false)toast('Темп '+tb+' BPM подтянут из табулатуры','ok',{label:'Отменить',fn:undo});
+return true;}
+function renderHW(){const s=cur(),el=$('#hwBpm');if(!el)return;
+if(!s){el.style.display='none';return;}el.style.display='';
+const g=segs(s),at=A.on?Math.max(0,s2t(s,pos())):ui.editTick;let q=g[0];for(const x of g)if(x.tick<=at)q=x;
+const live=A.on&&Math.abs(q.bpm-s.bpm)>=0.05;
+$('#hwBpmVal').value=Math.round(q.bpm*10)/10;$('#hwBpmBar').title=live?('сейчас играет '+q.bpm+' BPM · т.'+barOf(s,at)):'';
+$('#hwBpmSeg').textContent=live?(q.bpm+' BPM · т.'+barOf(s,q.tick)+' · в игре'):('вся партия · '+g.length+(g.length===1?' сегмент':' сегмента'));
+const gp=gpOf(s),tb=gp&&gp.meta.tempo;const c=$('#hwBpmTab');
+if(tb>=20&&tb<=400&&Math.abs((s.tempo&&s.tempo.length?s.tempo[0].bpm:s.bpm)-tb)>=0.05){c.style.display='';c.textContent='📥 '+tb+' из таб';}else c.style.display='none';}
+function setHWBpm(v){const s=cur();if(!s)return;v=clamp(parseFloat(v)||120,20,400);
+if(Math.abs(s.bpm-v)<0.05){renderHW();return;}
+pushH();const g=s.tempo&&s.tempo.length?s.tempo:[{tick:0,bpm:s.bpm||120}];
+if(g.length<=1){s.tempo=[{tick:0,bpm:v}];s.ts=[{tick:0,num:s.tsNum||4,den:s.tsDen||4}];s.bpm=v;}
+else{const at=A.on?Math.max(0,s2t(s,pos())):ui.editTick;let q=g[0];for(const x of g)if(x.tick<=at)q=x;
+q.bpm=v;if(Math.abs(g[g.length-1].bpm-v)<0.05)s.bpm=g[g.length-1].bpm;else s.bpm=v;}
+RT.gp.delete(s.id);refreshGuide(s);inval(s);renderSong();resched();renderHW();save();}
+function nudgeHWBpm(d){const s=cur();if(!s)return;const el=$('#hwBpmVal');
+setHWBpm(clamp((parseFloat(el&&el.value)||s.bpm||120)+d,20,400));}
 
 /* ============ canvas ============ */
 const hw=$('#hw'),hx=hw.getContext('2d'),hwS={w:0,h:0};
@@ -2247,7 +2283,7 @@ function goTab(name){if(!hasP()&&name!=='guide')return;ui.tab=name;
 $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===name));
 $$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===name));
 if(name==='txt')renderTxt();if(name==='check')renderCheck();if(name==='song')renderSong();
-if(name==='diff')renderDiff();if(name==='tab')renderTab();if(name==='folder')renderFolder();if(name==='sync')renderSync();if(name==='hw')wdirty=true;}
+if(name==='diff')renderDiff();if(name==='tab')renderTab();if(name==='folder')renderFolder();if(name==='sync')renderSync();if(name==='hw'){wdirty=true;renderHW();}}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)goTab(b.dataset.tab);});
 $('#btnPlay').onclick=async()=>{const s=cur();if(!s){toast('Сначала создай проект','warn');return;}
 if(A.on){pause();return;}const btn=$('#btnPlay');
@@ -2385,6 +2421,14 @@ $('#tabPrev').onclick=()=>{tabPage--;renderTab();};$('#tabNext').onclick=()=>{ta
 $('#tabPage').onchange=()=>{tabPage=0;renderTab();};$('#tabRaw').onchange=renderTab;
 $('#confPolicy').onchange=()=>rebuildTab(false);$('#ohPolicy').onchange=()=>rebuildTab(false);
 $('#tabRebuild').onclick=()=>rebuildTab(true);$('#tabReplace').onclick=()=>$('#fTab').click();
+$('#tabTempo').onclick=()=>{const s=cur(),gp=gpOf(s);if(!s||!gp)return toast('В проекте нет табулатуры','warn');
+if(!(gp.meta.tempo>=20&&gp.meta.tempo<=400))return toast('В шапке табулатуры нет строки Tempo (Tempo = 120)','warn');
+applyTabTempo(s,gp);};
+(()=>{const v=$('#hwBpmVal');if(!v)return;
+v.addEventListener('change',e=>setHWBpm(e.target.value));
+v.addEventListener('keydown',e=>{if(e.key==='Enter'){setHWBpm(v.value);v.blur();}});
+$('#hwBpmUp').onclick=()=>nudgeHWBpm(1);$('#hwBpmDn').onclick=()=>nudgeHWBpm(-1);
+$('#hwBpmTab').onclick=()=>{const s=cur(),gp=gpOf(s);if(s&&gp)applyTabTempo(s,gp);};})();
 $('#gpLines').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.lines=parseInt(e.target.value,10)||0;RT.gp.delete(s.id);save();renderTab();};
 $('#gpLead').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.lead=clamp(parseInt(e.target.value,10)||0,0,8);RT.gp.delete(s.id);save();renderTab();};
 $('#gpGrid').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.grid=parseInt(e.target.value,10)||0;RT.gp.delete(s.id);save();renderTab();};
