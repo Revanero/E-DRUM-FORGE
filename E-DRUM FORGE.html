@@ -1412,7 +1412,7 @@ return buf;}).catch(e=>{if(RT.gen.get(s.id)===gen)RT.prep.delete(s.id);toast('А
 RT.prep.set(s.id,{key:want,p});return p;}
 function pos(){return A.on&&A.ctx?A.p0+(A.ctx.currentTime-A.t0)*ui.rate:(ui.editPos||0);}
 function buildSc(s){A.sc=notes(s).map(n=>({sec:t2s(s,eff(s,n.t)),l:n.l,c:n.c,v:n.v})).filter(n=>n.sec>=0).sort((a,b)=>a.sec-b.sec);
-A.bt=[];const d=s2t(s,dur(s))+TPQ*2;let t=0,i=0;while(t<d&&i<20000){const q=tsAt(s,t);A.bt.push({sec:t2s(s,t),acc:(t-q.pos)%q.bl===0});t+=TPQ;i++;}}
+A.bt=[];const d=s2t(s,dur(s))+TPQ*2;let t=0,i=0;while(t<d&&i<20000){const q=tsAt(s,t);A.bt.push({sec:t2s(s,eff(s,t)),acc:(t-q.pos)%q.bl===0});t+=TPQ;i++;}}
 function stopSrc(){if(A.src){try{A.src.stop();}catch(e){}try{A.src.disconnect();}catch(e){}A.src=null;}}
 function play(p){const s=cur();if(!s)return;const c=resume();if(!c)return;
 const buf=validBuf(s);stopSrc();buildSc(s);const pp=clamp(p,0,dur(s));let at=c.currentTime;
@@ -1713,10 +1713,10 @@ r.innerHTML='<input class="inp mono" type="number" value="'+barOf(s,t.tick)+'" d
 (i===0?'<span class="chip">старт</span>':'<button class="btn sm dg" data-td="'+i+'">✕</button>');tl.appendChild(r);});
 const sl=$('#sectList');sl.innerHTML='';
 s.sections.slice().sort((a,b)=>a.tick-b.tick).forEach((e,i)=>{const r=document.createElement('div');r.className='lr';
-r.innerHTML='<input class="inp mono" type="number" value="'+barOf(s,mTick(s,e.tick))+'" data-sb="'+i+'"><input class="inp" value="'+esc(e.name)+'" data-sn="'+i+'"><button class="btn sm dg" data-sd="'+i+'">✕</button>';sl.appendChild(r);});
+r.innerHTML='<input class="inp mono" type="number" value="'+barOf(s,e.tick)+'" data-sb="'+i+'"><input class="inp" value="'+esc(e.name)+'" data-sn="'+i+'"><button class="btn sm dg" data-sd="'+i+'">✕</button>';sl.appendChild(r);});
 const ol=$('#odList');ol.innerHTML='';
 (s.od||[]).slice().sort((a,b)=>a.tick-b.tick).forEach((p,i)=>{const r=document.createElement('div');r.className='lr';
-r.innerHTML='<input class="inp mono" type="number" value="'+barOf(s,mTick(s,p.tick))+'" data-ob="'+i+'"><input class="inp mono" type="number" step="192" value="'+p.len+'" data-ol="'+i+'"><button class="btn sm dg" data-od="'+i+'">✕</button>';ol.appendChild(r);});
+r.innerHTML='<input class="inp mono" type="number" value="'+barOf(s,p.tick)+'" data-ob="'+i+'"><input class="inp mono" type="number" step="192" value="'+p.len+'" data-ol="'+i+'"><button class="btn sm dg" data-od="'+i+'">✕</button>';ol.appendChild(r);});
 if(!(s.od||[]).length)ol.innerHTML='<div class="muted" style="font-size:11px">Фраз Overdrive нет.</div>';renderSource();}
 function renderTab(){const s=cur();if(!s)return;const gp=gpOf(s),tools=$('#tabTools'),empty=$('#tabEmpty'),box=$('#tabBars');
 box.innerHTML='';
@@ -2188,7 +2188,7 @@ function renderHW(){const s=cur(),el=$('#hwBpmBar');if(!el)return;
 if(!s){el.style.display='none';return;}el.style.display='';
 const g=segs(s),at=A.on?Math.max(0,s2t(s,pos())):ui.editTick;let q=g[0];for(const x of g)if(x.tick<=at)q=x;
 const live=A.on&&Math.abs(q.bpm-s.bpm)>=0.05;
-$('#hwBpmVal').value=Math.round(q.bpm*10)/10;$('#hwBpmBar').title=live?('сейчас играет '+q.bpm+' BPM · т.'+barOf(s,at)):'';
+$('#hwBpmVal').value=Math.round(q.bpm*10)/10;$('#hwBpmBar').title=live?('сейчас играет '+q.bpm+' BPM · т.'+barOf(s,raw(s,at))):'';
 $('#hwBpmSeg').textContent=live?(q.bpm+' BPM · т.'+barOf(s,q.tick)+' · в игре'):('вся партия · '+g.length+(g.length===1?' сегмент':' сегмента'));
 const gp=gpOf(s),tb=gp&&gp.meta.tempo;const c=$('#hwBpmTab');
 if(tb>=20&&tb<=400&&Math.abs((s.tempo&&s.tempo.length?s.tempo[0].bpm:s.bpm)-tb)>=0.05){c.style.display='';c.textContent='📥 '+tb+' из таб';}else c.style.display='none';}
@@ -2251,13 +2251,13 @@ for(let i=0;i<ts.length;i++){const bl=TPQ*4*(ts[i].num||4)/(ts[i].den||4);if(!(b
 const end=i+1<ts.length?ts[i+1].tick:gt+bl;
 for(let t=pos;t<end&&t<=gt+bl;t+=bl){if(t>=gb-bl)barNo.set(Math.round(t),no);no++;}
 pos=end;if(end>gt+bl)break;}}
-for(let t=Math.floor(gb/unit)*unit;t<=gt;t+=unit){const y=Math.round(yOf(mTick(s,t),v,ppt))+.5;if(y<-2||y>H+2)continue;
+for(let t=Math.floor(gb/unit)*unit;t<=gt;t+=unit){const y=Math.round(yOf(eff(s,t),v,ppt))+.5;if(y<-2||y>H+2)continue;
 const bn=barNo.get(t),isBar=bn!=null,isBeat=Math.abs(t%TPQ)<1;
 const col=isBar?'rgba(255,210,39,.34)':isBeat?'rgba(180,150,255,.22)':Math.abs(t%step)<1?'rgba(180,150,255,.075)':fine.some(x=>Math.abs(t%x)<1)?'rgba(180,150,255,.045)':null;
 if(!col)continue;
 hx.strokeStyle=col;hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();
 if(isBar){hx.fillStyle='rgba(255,210,39,.8)';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(String(bn),2,y-3);}}}
-segs(s).forEach((q,i)=>{if(!i)return;const y=yOf(mTick(s,q.tick),v,ppt);if(y<-12||y>H+12)return;
+segs(s).forEach((q,i)=>{if(!i)return;const y=yOf(eff(s,q.tick),v,ppt);if(y<-12||y>H+12)return;
 hx.strokeStyle='rgba(255,176,32,.7)';hx.setLineDash([3,3]);hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();hx.setLineDash([]);
 hx.fillStyle='#FFB020';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(q.bpm+' BPM',G.px+5*G.lw-58,y-4);});
 (s.sections||[]).forEach(e=>{const y=yOf(mTick(s,e.tick),v,ppt);if(y<-14||y>H+14)return;
@@ -2406,7 +2406,7 @@ const st=Math.max(1,Math.floor(arr.length/7));mb.forEach((b,i)=>{let sum=0;for(l
 b.style.transform='scaleY('+clamp(sum/st/255*1.5,.05,1)+')';});}
 else mb.forEach((b,i)=>b.style.transform='scaleY('+(.06+Math.abs(Math.sin(now/900+i))*.05)+')');}
 if(mt%6===0&&s){const p=A.on?pos():(ui.editPos||0);$('#tPos').textContent=fmt(p,true);
-const tk=A.on?s2t(s,p):ui.editTick;$('#tBar').textContent='такт '+barOf(s,tk)+' · '+beatOf(s,tk);}
+const tk=raw(s,A.on?s2t(s,p):ui.editTick);$('#tBar').textContent='такт '+barOf(s,tk)+' · '+beatOf(s,tk);}
 requestAnimationFrame(loop);}
 
 /* ============ controls ============ */
@@ -2565,7 +2565,7 @@ $('#gpLead').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.lead=clamp(parseIn
 $('#gpGrid').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.grid=parseInt(e.target.value,10)||0;RT.gp.delete(s.id);save();renderTab();};
 $('#gpLineMap').addEventListener('change',e=>{const t=e.target;if(t.dataset.lm==null)return;const s=cur();if(!s)return;
 const v=parseInt(t.value,10);if(v<0)delete s.gp.cfg.map[+t.dataset.lm];else s.gp.cfg.map[+t.dataset.lm]=v;RT.gp.delete(s.id);save();renderTab();});
-$('#tabHere').onclick=()=>{const s=cur(),gp=gpOf(s);if(!gp)return;const b=barOf(s,A.on?s2t(s,pos()):ui.editTick);
+$('#tabHere').onclick=()=>{const s=cur(),gp=gpOf(s);if(!gp)return;const b=barOf(s,raw(s,A.on?s2t(s,pos()):ui.editTick));
 const i=gp.bars.findIndex(x=>x.no===b);tabPage=Math.max(0,Math.floor(Math.max(0,i)/+$('#tabPage').value));renderTab();};
 $('#tabBars').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;const s=cur();if(!s)return;
 seek(t2s(s,eff(s,(+b.dataset.goto-1)*BT(s))));goTab('hw');});
