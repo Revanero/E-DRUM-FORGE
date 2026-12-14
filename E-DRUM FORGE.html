@@ -410,7 +410,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
       <button data-exp="json"><span>🧾</span><span>project.json<small>состояние проекта</small></span></button>
       <hr>
       <button data-exp="all"><span>📚</span><span>Все проекты: DLC .zip<small>по папке на проект</small></span></button>
-      <button data-exp="import"><span>📥</span><span>Импорт материалов<small>.chart / .mid / .txt / аудио / обложка</small></span></button>
+      <button data-exp="import"><span>📥</span><span>Импорт материалов<small>.chart / .mid / .ini / аудио / обложка</small></span></button>
     </div>
   </div>
 </header>
@@ -424,7 +424,6 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
         <div class="filters" id="libFilters">
           <button class="fc on" data-filter="all">Все</button><button class="fc" data-filter="ready">Готовые</button>
           <button class="fc" data-filter="draft">Черновики</button><button class="fc" data-filter="disk">На диске</button>
-          <button class="fc" data-filter="tab">С табулатурой</button>
         </div>
         <select id="libSort"><option value="updated">Сортировка: изменённые</option><option value="name">по названию</option>
           <option value="artist">по артисту</option><option value="notes">по числу нот</option><option value="bpm">по BPM</option><option value="manual">ручной порядок</option></select>
@@ -472,7 +471,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
     <div class="welcome on" id="welcome">
       <div class="hero"><div class="hero-in"><div>
         <h1>Студия ударных<br>для Clone Hero</h1>
-        <p>Здесь нет ни одного встроенного чарта: всё, что ты видишь, приходит только из твоих файлов. Загрузи <b>.chart</b> из Moonscraper, <b>.mid</b> (MIDI-экспорт Guitar Pro — точнее всего) или ASCII-табулатуру, добавь mp3 — и двигай всю партию в реальном времени, пока она не сядет на начало музыки.</p>
+        <p>Здесь нет ни одного встроенного чарта: всё, что ты видишь, приходит только из твоих файлов. Загрузи <b>.chart</b> из Moonscraper или <b>.mid</b> (MIDI-экспорт Guitar Pro), добавь mp3 — и двигай всю партию в реальном времени, пока она не сядет на начало музыки.</p>
         <div class="chips"><span class="chip mag">живой сдвиг ±мс</span><span class="chip info">Resolution 192</span><span class="chip ok">тарелки 66/67/68</span><span class="chip warn">Web MIDI</span><span class="chip">4 сложности</span></div>
       </div>
       <svg class="kit" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="150" rx="86" ry="34" fill="rgba(124,58,237,.18)"/>
@@ -486,7 +485,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
       </div></div>
       <div class="qcards">
         <button class="qc" id="qcNew" style="--c:var(--yel)"><div class="ic2">🥁</div><b>Новый проект</b><small>Название, артист, BPM и размер. Дальше — грув-генератор, запись с MIDI или рисование нот мышью.</small></button>
-        <button class="qc" id="qcImport" style="--c:var(--bl)"><div class="ic2">📥</div><b>Импорт материалов</b><small>.chart из Moonscraper, .mid (MIDI) и .txt с табулатурой Guitar Pro, song.ini, mp3/ogg/wav и обложка. Можно перетащить в окно.</small></button>
+        <button class="qc" id="qcImport" style="--c:var(--bl)"><div class="ic2">📥</div><b>Импорт материалов</b><small>.chart из Moonscraper, .mid (MIDI-табулатура Guitar Pro), song.ini, mp3/ogg/wav и обложка. Можно перетащить в окно.</small></button>
         <button class="qc" id="qcDisk" style="--c:var(--grn)"><div class="ic2">📁</div><b>Подключить папку</b><small>Каталог, где лежит этот HTML: студия создаст там папку проекта с «изначальные материалы» и «готовый проект».</small></button>
       </div>
       <div class="grid2">
@@ -496,8 +495,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
           <div class="cb"><div class="fl">
             <div><span>Звук</span><span>гайд-трек только по кнопке</span></div>
             <div><span>Кэш аудио</span><span>привязан к файлу, не к проекту</span></div>
-            <div><span>Табулатура</span><span>только текст твоего файла</span></div>
-            <div><span>Разбор</span><span>диагностика + ручная сетка</span></div>
+            <div><span>Табулатура</span><span>только MIDI твоего файла</span></div>
             <div><span>Сверка</span><span>между двумя твоими проектами</span></div>
             <div><span>Встроенных песен</span><span>0</span></div>
           </div><small class="muted" style="font-size:10.5px">Индикатор «звук» в шапке всегда показывает, какой буфер реально играет.</small></div></div>
@@ -506,7 +504,6 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
 
     <nav class="tabs" id="tabs" style="display:none">
       <button class="tab on" data-tab="hw">Хайвей</button><button class="tab" data-tab="sync">Синхрон</button>
-      <button class="tab" data-tab="tab">Табулатура<span class="bg2" id="tabBadge">0</span></button>
       <button class="tab" data-tab="diff">Сверка<span class="bg2" id="diffBadge">0</span></button>
       <button class="tab" data-tab="song">Песня</button><button class="tab" data-tab="folder">Папка</button>
       <button class="tab" data-tab="txt">TXT</button><button class="tab" data-tab="check">Проверка<span class="bg2" id="checkBadge">0</span></button>
@@ -538,7 +535,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
           <div class="row" style="flex:0 0 auto" id="hwBpmBar" title=""><span class="lbl">Темп</span>
             <input class="inp mono" type="number" id="hwBpmVal" min="20" max="400" step="0.5" style="width:64px" title="BPM · Enter — применить">
             <button class="btn sm" id="hwBpmDn" title="−1 BPM">−</button><button class="btn sm" id="hwBpmUp" title="+1 BPM">＋</button>
-            <span class="chip" id="hwBpmSeg">—</span><button class="btn sm acc" id="hwBpmTab" style="display:none" title="Темп из шапки табулатуры ≠ текущий — подтянуть"></button></div>
+            <span class="chip" id="hwBpmSeg">—</span></div>
           <div class="row" style="flex:0 0 auto"><span class="lbl">Зум</span><input type="range" min="24" max="240" step="2" data-bind="ui.zoom" style="width:78px"></div>
           <button class="btn sm" id="btnFollow">⌖ Плейхед</button><button class="btn sm" id="btnFirst">⇥ Первый удар</button>
           <label class="sw"><input type="checkbox" data-bind="ui.grid"><i></i>Сетка</label>
@@ -600,33 +597,6 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
               <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Громкость метронома</span><output data-show="ui.metroVol"></output></div><input type="range" min="0" max="1.4" step="0.02" data-bind="ui.metroVol"></div>
               <small class="muted" style="font-size:10.5px">Приглуши трек и оставь кит — или наоборот. Так проще услышать, кто раньше.</small></div></div>
         </div>
-      </div></div>
-
-      <div class="pane" data-pane="tab"><div class="sp2">
-        <div class="card hot"><div class="ch"><span class="dot" style="background:var(--grn);box-shadow:0 0 10px var(--grn)"></span><h3>Разбор твоей табулатуры</h3><span class="sp" id="tabHead">—</span></div>
-          <div class="cb" id="tabEmpty"></div>
-          <div class="cb" id="tabTools">
-            <div class="fl" id="tabDiag"></div>
-            <div class="g3">
-              <div class="f"><span class="lbl">Строк в системе</span><select id="gpLines"><option value="0">авто</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-              <div class="f"><span class="lbl">Отступ сетки, симв.</span><input class="inp mono" type="number" id="gpLead" value="2" min="0" max="8"></div>
-              <div class="f"><span class="lbl">Сетка такта</span><select id="gpGrid"><option value="0">авто</option><option value="4">1/4</option><option value="8">1/8</option><option value="12">1/8T</option><option value="16">1/16</option><option value="24">1/16T</option><option value="32">1/32</option></select></div>
-            </div>
-            <div class="g3">
-              <div class="f"><span class="lbl">Конфликт том/тарелка</span><select id="confPolicy"><option value="cym">Тарелка важнее</option><option value="tom">Том важнее</option><option value="last">Последняя строка</option></select></div>
-              <div class="f"><span class="lbl">Открытый хэт (46)</span><select id="ohPolicy"><option value="accent">Акцент</option><option value="plain">Обычный</option></select></div>
-              <div class="f"><span class="lbl">Тактов на странице</span><select id="tabPage"><option>4</option><option selected>6</option><option>10</option></select></div>
-            </div>
-            <span class="lbl">Назначение строк (переопределяет GM)</span>
-            <div id="gpLineMap" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
-            <div class="row wrap"><button class="btn sm" id="tabPrev">← Назад</button><span class="chip" id="tabRange">—</span><button class="btn sm" id="tabNext">Вперёд →</button>
-              <button class="btn sm" id="tabHere">К позиции</button><button class="btn acc sm" id="tabRebuild">Пересобрать партию из этого файла</button>
-              <button class="btn sm acc" id="tabTempo" title="Записать Tempo из шапки табулатуры в темп-карту проекта">🥁 Темп из табулатуры</button>
-              <button class="btn sm" id="tabReplace">📥 Заменить текст табулатуры</button>
-              <label class="sw"><input type="checkbox" id="tabRaw" checked><i></i>ASCII</label></div>
-            <div id="confList" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
-          </div></div>
-        <div id="tabBars" style="display:flex;flex-direction:column;gap:11px"></div>
       </div></div>
 
       <div class="pane" data-pane="diff"><div class="sp2">
@@ -756,15 +726,10 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
               <tr><td>по времени (мс)</td><td>Постоянный сдвиг по времени, сетка едет вместе с нотами.</td><td>Темп верный, но чарт начинается раньше/позже трека.</td></tr>
               <tr><td>по сетке (тики)</td><td>Постоянное число тиков, привязка к темп-карте.</td><td>Нужно сдвинуть ровно на такт или долю.</td></tr></table>
           </div></div>
-          <div class="card" id="g1"><div class="cb"><h4>Разбор ASCII-табулатуры</h4>
-            <p><b>Точнее всего — импорт .mid (MIDI).</b> В Guitar Pro: File → Export → MIDI. Студия читает MIDI-события напрямую: точные тики, velocity, темп-карту и размеры, ударная партия берётся с канала 10 (GM). ASCII-экспорт читается целиком, включая системы без тактовых черт <code>|</code>, но колонки GP пропорциональны длительностям и сам экспорт теряет часть связок — позиции нот могут отличаться от исходных. Для точных тиков используй .mid.</p>
-            <p>В студии нет ни одной встроенной табулатуры. Текст берётся только из файла, который ты загрузил, и хранится внутри этого проекта. Пересборка всегда читает этот текст.</p>
-            <ul><li>Строки системы определяются автоматически по одинаковой нарезке тактов — 3, 4, 5, 6, 7 и 8 строк читаются одинаково.</li>
-              <li>Ширина такта задаёт сетку: 7 симв. → одна доля, 16 → четверти, 28 → восьмые, 52 → шестнадцатые. Если авто не угадал, поставь сетку вручную.</li>
-              <li>Отступ сетки — сколько символов слева до первой позиции (обычно 2).</li>
-              <li>Если строки подписаны (HH, SD, BD…) или номера нестандартные — назначь линию каждой строке вручную.</li>
-              <li>Сетка хайвея многослойная: такты, доли, текущий шаг и тонкие подразделения (1/32, 1/16T, 1/64…) до плотности, читаемой на текущем зуме. Импортированные ноты квантуются к музыкальной сетке (1/64 или 1/64T) и ложатся ровно на линии.</li>
-              <li>Темп при импорте берётся из источника: шапка ASCII-табулатуры или темп-карта MIDI, и сразу показывается в панели «Темп». Без табулатуры — 120 BPM. Потом темп можно менять вручную.</li></ul>
+          <div class="card" id="g1"><div class="cb"><h4>Импорт табулатуры (MIDI)</h4>
+            <p><b>Единственный точный путь — .mid (MIDI).</b> В Guitar Pro: File → Export → MIDI. Студия читает MIDI-события напрямую: точные тики, velocity, темп-карту и размеры, ударная партия берётся с канала 10 (GM). ASCII-экспорт (.txt) больше не импортируется: он не несёт тактов в системах без черт <code>|</code>, колонки пропорциональны длительностям и сам экспорт теряет часть нот — перенос получался неверным.</p>
+            <ul><li>Сетка хайвея многослойная: такты, доли, текущий шаг и тонкие подразделения (1/32, 1/16T, 1/64…) до плотности, читаемой на текущем зуме. Импортированные ноты квантуются к музыкальной сетке (1/64 или 1/64T) и ложатся ровно на линии.</li>
+              <li>Темп при импорте берётся из темп-карты MIDI и сразу показывается в панели «Темп». Без табулатуры — 120 BPM. Потом темп можно менять вручную.</li></ul>
             <table><tr><th>GM</th><th>Инструмент</th><th>Линия Clone Hero</th></tr>
               <tr><td>35, 36</td><td>Бочка</td><td><span class="ldot" style="background:#FF8A1F"></span> Kick (0)</td></tr>
               <tr><td>37, 38, 40</td><td>Малый, обод</td><td><span class="ldot" style="background:#FF3B4E"></span> Red (1)</td></tr>
@@ -796,7 +761,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
             <p style="margin-top:9px">Подключи каталог с этим HTML. Если браузер не даёт доступ — «ZIP структуры» отдаёт то же дерево архивом; либо открой через <code>python -m http.server</code>.</p>
             <table><tr><th>Носитель</th><th>Содержимое</th></tr>
               <tr><td>Папка на диске</td><td>Материалы, готовые файлы, project.json.</td></tr>
-              <tr><td>localStorage</td><td>Проекты, ноты, текст табулатуры, сдвиг (ключ <code>edrumforge.v4</code>).</td></tr>
+              <tr><td>localStorage</td><td>Проекты, ноты, сдвиг (ключ <code>edrumforge.v4</code>).</td></tr>
               <tr><td>IndexedDB</td><td>Аудио, обложки, оригиналы. На <code>file://</code> может быть недоступен.</td></tr></table>
           </div></div>
           <div class="card" id="g4"><div class="cb"><h4>Формат .chart</h4>
@@ -888,7 +853,6 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
 <input type="file" id="fAudio" accept=".ogg,.mp3,.wav,.m4a,.flac,.opus,audio/*" hidden>
 <input type="file" id="fCover" accept="image/*" hidden>
 <input type="file" id="fImport" accept=".chart,.ini,.txt,.mid,.midi,.json,.mp3,.ogg,.wav,.m4a,.flac,.png,.jpg,.jpeg,.webp" multiple hidden>
-<input type="file" id="fTab" accept=".txt,.chart,.tab" hidden>
 
 <script>
 "use strict";
@@ -932,14 +896,14 @@ function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(
 
 /* ============ state ============ */
 const STORE='edrumforge.v4',OLDK=['edrumforge.v1','edrumforge.v2','edrumforge.v3','edrumforge.gms.v1'];
-const RT={bytes:new Map(),buf:new Map(),bkey:new Map(),gen:new Map(),prep:new Map(),peaks:new Map(),ana:new Map(),cov:new Map(),dens:new Map(),gp:new Map()};
+const RT={bytes:new Map(),buf:new Map(),bkey:new Map(),gen:new Map(),prep:new Map(),peaks:new Map(),ana:new Map(),cov:new Map(),dens:new Map()};
 const H={u:[],r:[]};
 const S={songs:[],cur:null,q:'',filter:'all',sort:'updated',views:[],bulk:new Set()};
 const D={root:null,pend:null,auto:true,audio:false,busy:false,q:false};
 const ui={tab:'hw',diff:'Expert',tool:'pen',snap:48,zoom:64,grid:true,ghost:false,od:true,metro:true,countIn:false,quantRec:true,
 latency:-35,rate:1,vol:.85,drumVol:.95,musicVol:.6,metroVol:.8,muted:false,c2:true,c3:true,c4:true,velAcc:true,editTick:0,editPos:0,rec:false,
 loop:false,loopBars:2,ghostOrig:false,ab:false,jogSens:1,anchor:'first',commitGrid:1,onsetWin:1200,startTh:14,autoPlay:true};
-let SEL=[],CLIP=null,SELK=new Set(),DROWS=[],dfilter='all',tabPage=0,taps=[],PAD={},CYMN=[46,49,51,52,53,55,57,59];
+let SEL=[],CLIP=null,SELK=new Set(),DROWS=[],dfilter='all',taps=[],PAD={},CYMN=[46,49,51,52,53,55,57,59];
 const MIDI={acc:null,inp:null,learn:null};
 const A={ctx:null,mst:null,mus:null,drm:null,clk:null,an:null,nz:null,src:null,on:false,t0:0,p0:0,tm:null,ni:0,bi:0,sc:[],bt:[],warn:''};
 const flash=[0,0,0,0,0],parts=[];
@@ -975,8 +939,7 @@ metro:ui.metro,c2:ui.c2,c3:ui.c3,c4:ui.c4,loop:ui.loop,loopBars:ui.loopBars,ghos
 function load(){OLDK.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
 try{const raw=localStorage.getItem(STORE);if(!raw)return;const d=JSON.parse(raw);if(!d||!Array.isArray(d.songs))return;
 S.songs=d.songs.map(s=>{const m=Object.assign(blank(),s);m.notes=Object.assign({Expert:[],Hard:[],Medium:[],Easy:[]},s.notes||{});
-DIFFS.forEach(k=>sortN(m.notes[k]));m.gp=Object.assign({text:null,cfg:{lines:0,lead:2,grid:0,map:{}}},s.gp||{});
-m.gp.cfg=Object.assign({lines:0,lead:2,grid:0,map:{}},(s.gp||{}).cfg||{});
+DIFFS.forEach(k=>sortN(m.notes[k]));delete m.gp;
 if(!m.tempo||!m.tempo.length)m.tempo=[{tick:0,bpm:m.bpm||120}];if(!m.ts||!m.ts.length)m.ts=[{tick:0,num:m.tsNum||4,den:m.tsDen||4}];
 m.od=m.od||[];m.extras=m.extras||{};m.sources=m.sources||[];m.sync=Object.assign({mode:'ms',ms:0,ticks:0,meta:true},s.sync||{});
 if(!m.folder)m.folder=folderName(m);return m;});
@@ -990,7 +953,7 @@ charter:'E-DRUM Forge',icon:'edrum',phrase:'E-DRUM Forge · custom DLC',track:1,
 delay:0,origin:0,prevStart:15000,prevEnd:35000,bpm:120,tsNum:4,tsDen:4,tempo:[{tick:0,bpm:120}],ts:[{tick:0,num:4,den:4}],
 sections:[{tick:0,name:'Intro'}],od:[],extras:{},notes:{Expert:[],Hard:[],Medium:[],Easy:[]},
 audio:{kind:'guide',name:null,ext:'wav',size:0,duration:0,bars:32},sync:{mode:'ms',ms:0,ticks:0,meta:true},
-cover:null,coverExt:'png',sources:[],gp:{text:null,cfg:{lines:0,lead:2,grid:0,map:{}}},hue:Math.floor(Math.random()*360),
+cover:null,coverExt:'png',sources:[],hue:Math.floor(Math.random()*360),
 source:'new',created:Date.now(),updated:Date.now(),disk:null};Object.assign(s,o||{});if(!s.folder)s.folder=folderName(s);return s;}
 function segs(s){const a=(s.tempo&&s.tempo.length?s.tempo:[{tick:0,bpm:s.bpm||120}]).slice().sort((x,y)=>x.tick-y.tick);
 let sec=0,o=[];for(let i=0;i<a.length;i++){const b=clamp(a[i].bpm,20,400);o.push({tick:a[i].tick,bpm:b,sec});
@@ -1047,93 +1010,19 @@ if(lv==='Easy'){if(n.l===0)return b===0||b===TPQ*2;if(n.l===1)return b===TPQ||b=
 .map(n=>({t:n.t,l:n.l,c:lv==='Easy'?0:n.c,v:n.v})));}
 function pushH(){const s=cur();if(!s)return;H.u.push(JSON.stringify(s));if(H.u.length>60)H.u.shift();H.r.length=0;}
 function snapApply(j){const d=JSON.parse(j),i=S.songs.findIndex(x=>x.id===d.id);if(i<0)return;S.songs[i]=d;SEL=[];
-RT.dens.delete(d.id);RT.gp.delete(d.id);invalAudio(d);renderAll();save();queueDisk();resched();}
+RT.dens.delete(d.id);invalAudio(d);renderAll();save();queueDisk();resched();}
 function undo(){if(!H.u.length)return toast('Нечего отменять','warn');H.r.push(JSON.stringify(cur()));snapApply(H.u.pop());toast('Отменено','ok');}
 function redo(){if(!H.r.length)return toast('Нечего возвращать','warn');H.u.push(JSON.stringify(cur()));snapApply(H.r.pop());toast('Возвращено','ok');}
 function inval(s){if(!s)return;RT.dens.delete(s.id);wdirty=true;touch(s);}
 function touch(s){s=s||cur();if(!s)return;s.updated=Date.now();save();queueDisk();clearTimeout(tTouch);
 tTouch=setTimeout(()=>{renderLib();renderStats();renderStorage();if(ui.tab==='check')renderCheck();if(ui.tab==='diff')renderDiff();
-if(ui.tab==='folder')renderFolder();if(ui.tab==='sync')renderSync();if(ui.tab==='tab')renderTab();
+if(ui.tab==='folder')renderFolder();if(ui.tab==='sync')renderSync();
 if(ui.tab==='txt'){if(!tdirty.c)$('#txtChart').value=buildChart(cur());if(!tdirty.i)$('#txtIni').value=buildIni(cur());}},220);}
 
 /* ============ Guitar Pro parser (per project, no built-ins) ============ */
 function isTabLine(l){if(!/-{2,}/.test(l))return false;
 const t=l.replace(/^[A-Za-z][A-Za-z0-9]{0,3}\s*(?=[|-])/,'').trim();
 return t.length>=8&&/^[\s|0-9g>xXhbs~tM.PS+W<wvVn^=-]+$/.test(t);}
-function splitBars(l){let t=l.replace(/\s+$/,'').replace(/^[A-Za-z][A-Za-z0-9]{0,3}\s*(?=[|-])/,'');
-if(t.charAt(0)==='|')t=t.slice(1);const p=t.split('|');while(p.length&&p[p.length-1].trim()==='')p.pop();return p;}
-function sigOf(bars){return bars.length+':'+bars.map(b=>b.length).join(',');}
-function fitGrid(W,offs,leadCfg,forced){
-if(forced>0)return{n:forced,step:(W-4)/forced,lead:leadCfg,forced:true};
-if(!offs.length)return{n:1,step:0,lead:leadCfg};
-const mn=Math.min.apply(null,offs),leads=[leadCfg,mn,0,1,3,2,4].filter((v,i,a)=>a.indexOf(v)===i);
-const cands=[1,2,3,4,6,8,12,16,24,32,48,64],us=[W-4,W-3,W-2,W-1,W,W-5,W-6];
-for(const lead of leads){const rel=offs.map(o=>o-lead);if(rel.some(o=>o<-0.8))continue;
-for(const u of us){if(u<=0)continue;for(const n of cands){const step=u/n;if(step<1)continue;
-let ok=true;for(const o of rel){if(Math.abs(o-Math.round(o/step)*step)>0.8){ok=false;break;}}
-if(ok)return{n,step,lead};}}}
-const rel=[...new Set(offs.map(o=>o-mn))].sort((a,b)=>a-b);let mnSp=1e9;
-for(let i=1;i<rel.length;i++)mnSp=Math.min(mnSp,rel[i]-rel[i-1]);
-if(mnSp<1e9&&mnSp>0){const n=clamp(Math.round((W-4)/mnSp),1,64);return{n,step:(W-4)/n,lead:mn,fallback:true};}
-return{n:16,step:(W-4)/16,lead:mn,fallback:true};}
-function parseGP(text,cfg,BTticks){
-const lines=text.split(/\r?\n/),meta={title:'',artist:'',tempo:0};
-lines.forEach(l=>{let m=l.match(/^\s*Title:\s*(.+)$/i);if(m)meta.title=m[1].trim();
-m=l.match(/^\s*Artist:\s*(.+)$/i);if(m)meta.artist=m[1].trim();
-m=l.match(/^\s*(?:Tempo|BPM)\s*[=:]\s*([\d.]+)/i)||(meta.tempo?null:l.match(/^\s*\(\s*(\d{2,3})\s*(?:bpm|BPM)\s*\)/));if(m)meta.tempo=parseFloat(m[1])||0;});
-const tl=lines.filter(isTabLine);
-const diag={lines:tl.length,systems:0,staff:0,bars:0,notes:0,unmapped:[],fallback:0,groups:[]};
-if(!tl.length)return{meta,bars:[],diag};
-let systems=[];
-if(cfg.lines>0){for(let i=0;i<tl.length;i+=cfg.lines)systems.push(tl.slice(i,i+cfg.lines).map(splitBars));diag.staff=cfg.lines;}
-else{const gs=[];let g=null;
-tl.forEach(l=>{const b=splitBars(l),sg=sigOf(b);if(g&&g.sig===sg)g.rows.push(b);else{g={sig:sg,rows:[b]};gs.push(g);}});
-const cnt={};gs.forEach(x=>cnt[x.rows.length]=(cnt[x.rows.length]||0)+1);
-let modal=1,best=0;Object.keys(cnt).forEach(k=>{const n=+k;if(cnt[k]>best||(cnt[k]===best&&n>modal)){best=cnt[k];modal=n;}});
-gs.forEach(x=>{if(modal>1&&x.rows.length>modal&&x.rows.length%modal===0){for(let i=0;i<x.rows.length;i+=modal)systems.push(x.rows.slice(i,i+modal));}
-else systems.push(x.rows);});
-diag.staff=modal;diag.groups=gs.map(x=>x.rows.length);}
-diag.systems=systems.length;
-const bars=[];let no=1,barStart=0;
-const Q={1:4,2:2,3:4,4:4,6:2,8:4,12:4,16:4,24:4,32:4,48:4,64:4};
-systems.forEach(sys=>{const cnt2=Math.min.apply(null,sys.map(p=>p.length));
-const fitted=[];
-for(let b=0;b<cnt2;b++){const raws=sys.map(p=>p[b]||''),W=Math.max.apply(null,raws.map(r=>r.length)),hits=[];
-raws.forEach((r,li)=>{const re=/([g>xX]?)(\d{1,3})([gxXhbs~tM.PS+W<wvVn^>]*)/g;let m;while((m=re.exec(r)))hits.push({line:li,pos:m.index+(m[1]?1:0),art:m[1]||m[3].charAt(0)||'',midi:+m[2]});});
-const g=fitGrid(W,hits.map(h=>h.pos),cfg.lead==null?2:cfg.lead,cfg.grid||0);
-if(g.fallback)diag.fallback++;
-fitted.push({raws,W,hits,g});}
-const hb=fitted.find(x=>x.hits.length&&Q[x.g.n]!=null);
-const sysStep=hb?hb.g.step:0,sysSpq=hb?hb.g.n/Q[hb.g.n]:1;
-fitted.forEach(({raws,W,hits,g})=>{
-let q=4;
-if(hits.length&&Q[g.n]!=null)q=Q[g.n];
-else{const step=g.step||sysStep,spq=Q[g.n]!=null?g.n/Q[g.n]:(sysSpq||1);
-if(step>0){const e=(W-4)/step/spq,r=Math.round(e);if(Math.abs(e-r)<=.35&&r>=1&&r<=8)q=r;}}
-const barTicks=q*BTticks/4;
-hits.forEach(h=>{const slot=g.n===1?0:clamp(Math.round((h.pos-g.lead)/(g.step||1)),0,g.n-1);
-h.slot=slot;h.tick=barStart+Math.round(slot*barTicks/g.n);
-const ov=cfg.map&&cfg.map[h.line];
-if(ov!=null&&ov>=0){h.lane=ov;h.cym=LANES[ov].cym?(h.midi>=46&&[46,49,51,52,53,55,57,59].indexOf(h.midi)>=0?1:0):0;h.over=true;}
-else{const mp=GM[h.midi];h.lane=mp?mp[0]:-1;h.cym=mp?mp[1]:0;}
-if(h.lane<0&&diag.unmapped.indexOf(h.midi)<0)diag.unmapped.push(h.midi);});
-diag.notes+=hits.filter(h=>h.lane>=0).length;
-bars.push({no,width:W,n:g.n,step:g.step,lead:g.lead,raw:raws,hits,fallback:!!g.fallback,q});no++;barStart+=barTicks;});});
-diag.bars=bars.length;return{meta,bars,diag};}
-function gpOf(s){if(!s||!s.gp||!s.gp.text)return null;
-const key=s.id+'|'+hash(s.gp.text)+'|'+JSON.stringify(s.gp.cfg)+'|'+BT(s);
-const c=RT.gp.get(s.id);if(c&&c.key===key)return c.res;
-const res=parseGP(s.gp.text,s.gp.cfg,BT(s));RT.gp.set(s.id,{key,res});return res;}
-function tabNotes(gp,pol,oh){const out=[],conf=[];if(!gp)return{notes:[],conflicts:conf};
-gp.bars.forEach(b=>{const by=new Map();
-b.hits.forEach(h=>{if(h.lane<0)return;const k=h.tick+':'+h.lane;if(!by.has(k))by.set(k,[]);by.get(k).push(h);});
-by.forEach(arr=>{let p=arr[0];
-if(arr.length>1){p=pol==='tom'?(arr.filter(h=>!h.cym)[0]||arr[0]):pol==='cym'?(arr.filter(h=>h.cym)[0]||arr[0]):arr[arr.length-1];
-conf.push({tick:arr[0].tick,lane:arr[0].lane,bar:b.no,notes:arr.map(h=>h.midi),pick:p.midi});}
-let v=vel(p.lane,p.cym,p.slot);if(oh==='accent'&&p.midi===46)v=1;if(p.art==='g')v=.35;if(p.art==='>')v=1;
-out.push({t:qMus(p.tick),l:p.lane,c:p.cym,v});});});
-return{notes:dedupe(out),conflicts:conf};}
-
 /* ============ MIDI-файл (Guitar Pro → Export → MIDI) ============ */
 function parseMidi(bytes){
 const fail=error=>({ok:false,error});
@@ -1564,7 +1453,7 @@ else if(typeof ui[key]==='boolean')ui[key]=!!v;else ui[key]=v;
 save();syncCtl();if(key==='diff'){renderStats();wdirty=true;resched();if(ui.tab==='diff')renderDiff();}return;}
 const s=cur();if(!s)return;const key=p[1];s[key]=BOOLP[key]?!!v:(NUMP[key]?parseFloat(v)||0:v);
 if(key==='bpm'){s.bpm=clamp(s.bpm,20,400);if(s.tempo.length)s.tempo[s.tempo.length-1].bpm=s.bpm;refreshGuide(s);resched();}
-if(key==='tsNum'||key==='tsDen'){s.ts[0]={tick:0,num:s.tsNum,den:s.tsDen};RT.gp.delete(s.id);refreshGuide(s);}
+if(key==='tsNum'||key==='tsDen'){s.ts[0]={tick:0,num:s.tsNum,den:s.tsDen};refreshGuide(s);}
 touch(s);renderTop();renderSong();syncCtl();}
 function refreshGuide(s){if(!s||s.audio.kind!=='guide')return;invalAudio(s);clearTimeout(tBpm);tBpm=setTimeout(()=>prepare(s),600);}
 function fmtBind(k,v){if(k==='ui.zoom')return v+' px/beat';if(k==='ui.rate')return (+v).toFixed(2)+'×';
@@ -1625,7 +1514,7 @@ function status(s){return baked(s,'Expert').length&&s.name&&s.artist?'ready':'dr
 function filtered(){let a=S.songs.slice();const q=S.q.trim().toLowerCase();
 if(q)a=a.filter(s=>[s.name,s.artist,s.album,s.genre,s.charter,s.folder].join(' ').toLowerCase().indexOf(q)>=0);
 if(S.filter==='ready')a=a.filter(s=>status(s)==='ready');if(S.filter==='draft')a=a.filter(s=>status(s)==='draft');
-if(S.filter==='disk')a=a.filter(s=>!!s.disk);if(S.filter==='tab')a=a.filter(s=>!!(s.gp&&s.gp.text));
+if(S.filter==='disk')a=a.filter(s=>!!s.disk);
 const by={updated:(x,y)=>y.updated-x.updated,name:(x,y)=>x.name.localeCompare(y.name,'ru'),artist:(x,y)=>x.artist.localeCompare(y.artist,'ru'),
 notes:(x,y)=>y.notes.Expert.length-x.notes.Expert.length,bpm:(x,y)=>x.bpm-y.bpm};
 if(by[S.sort])a.sort(by[S.sort]);return a;}
@@ -1644,7 +1533,7 @@ el.innerHTML='<input type="checkbox" '+(S.bulk.has(s.id)?'checked':'')+' data-bu
 '<div class="art" style="background:linear-gradient(135deg,hsl('+s.hue+',85%,60%),hsl('+((s.hue+70)%360)+',80%,38%))">'+(cov?'<img src="'+cov+'">':esc(ini2(s)))+'</div>'+
 '<div class="sm2"><b>'+esc(s.name)+'</b><small>'+esc(s.artist)+'</small><div class="tags">'+
 '<span class="tag s">'+SRC[s.source]+'</span><span class="tag b">'+Math.round(s.bpm)+'</span><span class="tag n">'+s.notes.Expert.length+'</span>'+
-(s.gp&&s.gp.text?'<span class="tag a">таб</span>':'')+(Math.abs(om)>.05?'<span class="tag d">'+sgn(om,0)+'мс</span>':'')+
+(Math.abs(om)>.05?'<span class="tag d">'+sgn(om,0)+'мс</span>':'')+
 (s.disk?'<span class="tag a">диск</span>':'')+(status(s)==='ready'?'':'<span class="tag" style="color:var(--warn)">черновик</span>')+'</div></div>'+
 '<div class="acts"><button class="mini" data-info="'+s.id+'" title="Карточка">ⓘ</button><button class="mini dg" data-del="'+s.id+'" title="Удалить">🗑</button></div>';
 list.appendChild(el);});
@@ -1681,7 +1570,7 @@ function syncTr(){$('#btnPlay').textContent=A.on?'❚❚':'▶';$('#btnRec').cla
 function renderStats(){const s=cur();
 if(!s){['stNotes','stFirst','stShift','stMusic'].forEach(i=>$('#'+i).textContent='—');
 $('#stAudio').textContent='—';$('#stAudio').className='chip';$('#stDelta').textContent='—';$('#stDelta').className='chip';
-$('#checkBadge').textContent='0';$('#diffBadge').textContent='0';$('#tabBadge').textContent='0';renderSource();return;}
+$('#checkBadge').textContent='0';$('#diffBadge').textContent='0';renderSource();return;}
 const n=notes(s),d=dur(s);$('#stNotes').textContent=n.length;
 const f=firstSec(s);$('#stFirst').textContent=f==null?'—':fmt(f,true);
 const ms2=s.audio.kind==='file'?musicStart(s):null;
@@ -1692,7 +1581,7 @@ else{de.textContent='—';de.className='chip';}
 const a=$('#stAudio');
 if(s.audio.kind==='guide'){a.textContent='гайд-трек';a.className='chip warn';}else{a.textContent=s.audio.name||'файл';a.className='chip ok';}
 $('#checkBadge').textContent=issues(s).filter(i=>i.k==='bad'||i.k==='warn').length;
-const gp=gpOf(s);$('#tabBadge').textContent=gp?gp.diag.notes:0;renderSource();}
+renderSource();}
 function renderSync(){const s=cur();if(!s)return;const a=ana(s),ms2=s.audio.kind==='file'?musicStart(s):null,f=firstSec(s);
 const rows=[['Аудио',s.audio.kind==='file'?(s.audio.name||'файл'):'гайд-трек (синтез)'],['Буфер',validBuf(s)?'загружен':'нет'],
 ['Длительность',fmt(dur(s),true)],['Огибающая',a?(a.N+' окон по '+(a.win/a.sr*1000).toFixed(1)+' мс'):'нет данных'],
@@ -1732,66 +1621,6 @@ const ol=$('#odList');ol.innerHTML='';
 (s.od||[]).slice().sort((a,b)=>a.tick-b.tick).forEach((p,i)=>{const r=document.createElement('div');r.className='lr';
 r.innerHTML='<input class="inp mono" type="number" value="'+barOf(s,p.tick)+'" data-ob="'+i+'"><input class="inp mono" type="number" step="192" value="'+p.len+'" data-ol="'+i+'"><button class="btn sm dg" data-od="'+i+'">✕</button>';ol.appendChild(r);});
 if(!(s.od||[]).length)ol.innerHTML='<div class="muted" style="font-size:11px">Фраз Overdrive нет.</div>';renderSource();}
-function renderTab(){const s=cur();if(!s)return;const gp=gpOf(s),tools=$('#tabTools'),empty=$('#tabEmpty'),box=$('#tabBars');
-box.innerHTML='';
-if(!gp){tools.style.display='none';empty.style.display='';
-empty.innerHTML='<div class="empty"><span>В этом проекте нет ASCII-табулатуры.<br>Если партия импортирована из .mid (MIDI), разбор не нужен — ноты уже взяты из MIDI-событий. Загрузи .txt с ASCII-табулатурой Guitar Pro — текст сохранится внутри проекта, и разбор пойдёт только по нему.</span></div>';
-const b=document.createElement('button');b.className='btn acc sm';b.textContent='📥 Загрузить табулатуру в этот проект';b.onclick=()=>$('#fTab').click();empty.appendChild(b);
-$('#tabHead').textContent='нет текста';$('#tabRange').textContent='—';$('#tabBadge').textContent='0';return;}
-tools.style.display='';empty.style.display='none';empty.innerHTML='';
-const d=gp.diag;
-$('#tabHead').textContent=d.bars+' тактов · '+d.notes+' нот'+(gp.meta.tempo?' · '+gp.meta.tempo+' BPM':'');
-$('#tabBadge').textContent=d.notes;
-const rows=[['Текст проекта',hash(s.gp.text)+' · '+s.gp.text.length+' симв.'],['Строк найдено',d.lines],['Систем',d.systems],
-['Строк в системе',d.staff+(s.gp.cfg.lines?' (вручную)':' (авто)')],['Тактов',d.bars],['Нот распознано',d.notes],
-['Тактов с ручной сеткой',d.fallback],['GM без соответствия',d.unmapped.length?d.unmapped.join(', '):'нет']];
-$('#tabDiag').innerHTML=rows.map(r=>'<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('');
-if(!d.notes){const w=document.createElement('div');w.className='check bad';w.style.marginTop='6px';
-w.innerHTML='<div class="ic">!</div><div><b>Ноты не распознаны</b><small>Поставь «Строк в системе» и «Сетка такта» вручную ниже, либо назначь линии строкам. Текст не потерян.</small></div><span></span>';
-$('#tabDiag').appendChild(w);}
-$('#gpLines').value=String(s.gp.cfg.lines||0);$('#gpLead').value=s.gp.cfg.lead==null?2:s.gp.cfg.lead;$('#gpGrid').value=String(s.gp.cfg.grid||0);
-const staff=Math.max(1,d.staff||6),lm=$('#gpLineMap');lm.innerHTML='';
-for(let i=0;i<staff;i++){const r=document.createElement('div');r.className='lr';r.style.gridTemplateColumns='90px 1fr';
-const cur2=s.gp.cfg.map[i];
-r.innerHTML='<span class="mono" style="font-size:10.5px;color:var(--mu)">строка '+(i+1)+'</span>'+
-'<select data-lm="'+i+'"><option value="-1">по GM-номеру</option>'+LANES.map(l=>'<option value="'+l.i+'"'+(cur2===l.i?' selected':'')+'>'+l.name+' · '+l.ru+'</option>').join('')+'</select>';
-lm.appendChild(r);}
-const per=+$('#tabPage').value,pages=Math.max(1,Math.ceil(gp.bars.length/per));tabPage=clamp(tabPage,0,pages-1);
-const from=tabPage*per,slice=gp.bars.slice(from,from+per);
-$('#tabRange').textContent='такты '+(slice[0]?slice[0].no:0)+'–'+(slice[slice.length-1]?slice[slice.length-1].no:0)+' · '+(tabPage+1)+'/'+pages;
-const res=tabNotes(gp,$('#confPolicy').value,$('#ohPolicy').value);
-const gn=n=>n>=32?'1/32':n>=24?'1/16T':n>=16?'1/16':n>=12?'1/8T':n>=8?'1/8':n>=4?'1/4':n>=2?'1/2':'1/1';
-slice.forEach(b=>{const card=document.createElement('div');card.className='barc';
-card.innerHTML='<div class="barh"><b>Такт '+b.no+'</b><span class="chip">'+b.width+' симв.</span><span class="chip info">сетка '+gn(b.n)+'</span>'+
-'<span class="chip'+(b.hits.length?' ok':'')+'">'+b.hits.length+' нот</span>'+(b.fallback?'<span class="chip warn">сетка вручную</span>':'')+
-'<button class="btn sm" data-goto="'+b.no+'" style="margin-left:auto">На хайвей</button></div>';
-const g=document.createElement('div');g.className='tgrid';const cols=Math.max(1,b.n);
-g.style.gridTemplateColumns='72px repeat('+cols+',minmax(15px,1fr))';
-const rowsN=Math.max.apply(null,b.raw.map((r,i)=>i+1));
-for(let li=0;li<rowsN;li++){const lab=document.createElement('div');lab.className='tlab';lab.textContent='стр.'+(li+1);g.appendChild(lab);
-for(let sl=0;sl<cols;sl++){const cell=document.createElement('div');
-cell.className='tcell'+(sl===0?' bar':(b.n>=8&&sl%(b.n/4)===0?' beat':''));
-const h=b.hits.filter(x=>x.line===li&&x.slot===sl);
-if(h.length){const hh=h[0],L=hh.lane>=0?LANES[hh.lane]:null;cell.classList.add('hit');cell.textContent=hh.midi;
-if(L){cell.style.background=L.color;cell.style.boxShadow=hh.cym?'0 0 0 2px rgba(255,255,255,.55) inset':'none';}
-else cell.style.background='#5a4a7a';
-cell.title=(GMN[hh.midi]||'GM '+hh.midi)+(L?' → '+L.name+(hh.cym?' + '+CYM[hh.lane]:''):' → нет соответствия');}
-else cell.textContent='·';g.appendChild(cell);}}
-card.appendChild(g);
-if($('#tabRaw').checked){const pre=document.createElement('div');pre.className='raw';pre.textContent=b.raw.join('\n');card.appendChild(pre);}
-box.appendChild(card);});
-const cl=$('#confList');cl.innerHTML='';
-if(res.conflicts.length){const head=document.createElement('div');head.className='lbl';head.textContent='Конфликты линий ('+res.conflicts.length+')';cl.appendChild(head);
-res.conflicts.slice(0,12).forEach(c=>{const r=document.createElement('div');r.className='lr';r.style.gridTemplateColumns='80px 1fr auto';
-r.innerHTML='<span class="mono" style="color:'+LANES[c.lane].color+'">т.'+c.bar+'</span><span class="muted" style="font-size:11px">GM '+c.notes.join(' + ')+' → '+LANES[c.lane].name+', взято '+c.pick+'</span>';
-const b=document.createElement('button');b.className='btn sm';b.textContent='Инвертировать';
-b.onclick=()=>{const p=$('#confPolicy');p.value=p.value==='cym'?'tom':'cym';rebuildTab(false);};r.appendChild(b);cl.appendChild(r);});}}
-function rebuildTab(notify){const s=cur();if(!s||!s.gp||!s.gp.text)return toast('В проекте нет табулатуры','warn');
-RT.gp.delete(s.id);const gp=gpOf(s),res=tabNotes(gp,$('#confPolicy').value,$('#ohPolicy').value);
-if(!res.notes.length){renderTab();return toast('Из этого текста не удалось получить ноты — настрой сетку вручную','bad');}
-pushH();s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');
-s.source='tab';refreshGuide(s);inval(s);renderAll();resched();
-if(notify!==false)toast('Партия пересобрана из текста этого проекта: '+res.notes.length+' нот','ok');}
 function refSong(){return S.songs.find(s=>s.id===$('#refSel').value)||null;}
 function computeDiff(){const t=cur(),r=refSong();if(!t||!r||r.id===t.id){DROWS=[];return;}
 const Am=notes(t).map(n=>({t:eff(t,n.t),l:n.l,c:n.c,v:n.v,src:n})),Bm=r.notes.Expert.map(n=>({t:eff(r,n.t),l:n.l,c:n.c,v:n.v}));
@@ -1811,8 +1640,8 @@ sel.innerHTML=others.length?others.map(s=>'<option value="'+s.id+'">'+esc(s.name
 if(prev&&others.some(s=>s.id===prev))sel.value=prev;
 $('#tgtSel').innerHTML='<option>'+esc(t.name)+' · '+ui.diff+' · '+notes(t).length+' нот</option>';
 const r=refSong();
-$('#diffSrc').innerHTML=r?[['Эталон',r.name+' · '+SRC[r.source]+(r.gp&&r.gp.text?' · текст '+hash(r.gp.text):'')],
-['Цель',t.name+' · '+SRC[t.source]+(t.gp&&t.gp.text?' · текст '+hash(t.gp.text):'')],['Правило','копируются только ноты выбранного эталона']]
+$('#diffSrc').innerHTML=r?[['Эталон',r.name+' · '+SRC[r.source]],
+['Цель',t.name+' · '+SRC[t.source]],['Правило','копируются только ноты выбранного эталона']]
 .map(x=>'<div><span>'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>').join('')
 :'<div><span>Нужен второй проект</span><span>импортируй ещё один файл</span></div>';
 computeDiff();const cnt={missing:0,extra:0,flag:0,shift:0,same:0};DROWS.forEach(x=>cnt[x.kind]++);
@@ -1870,7 +1699,7 @@ const w=document.createElement('span');w.style.display='flex';w.style.gap='4px';
 $('#outList').innerHTML=[['notes.chart',cs],['song.ini',is],[an,as],['album.'+(s.coverExt||'png'),0],['README.txt',1900]]
 .map(r=>'<div><span>'+esc(r[0])+'</span><span>'+(r[1]?fmtB(r[1]):'генерируется')+'</span></div>').join('');
 $('#storeTable').innerHTML=[['Папка проекта',s.folder],['Корень',D.root?D.root.name:'не подключён'],['project.json',s.disk?'записан':'не записан'],
-['localStorage',STORE],['IndexedDB',IDB.ok?'доступен':'недоступен'],['Текст табулатуры',s.gp&&s.gp.text?hash(s.gp.text):'нет'],['Сдвиг',sgn(offMs(s),1)+' мс']]
+['localStorage',STORE],['IndexedDB',IDB.ok?'доступен':'недоступен'],['Сдвиг',sgn(offMs(s),1)+' мс']]
 .map(r=>'<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('');
 if(D.root){const real=await inspect(s);if(real){let h='<span class="n">Реально на диске · '+esc(htmlDir())+'</span>\n<span class="d">'+esc(s.folder)+'/</span>\n';
 real.forEach(e=>{if(e.dir){h+='├─ <span class="d">'+esc(e.name)+'/</span>\n';
@@ -1883,7 +1712,7 @@ $('#drTitle').textContent=s.name;const cov=RT.cov.get(s.id);
 const rows=[['Артист',s.artist],['Альбом',s.album],['Жанр',s.genre],['Год',s.year],['Чартер',s.charter],
 ['BPM',segs(s).map(t=>t.bpm).join(' → ')],['Размер',s.tsNum+'/'+s.tsDen],['Сложность',s.diffDrums+' · '+TIERS[clamp(s.diffDrums,0,6)]],
 ['Сдвиг',sgn(offMs(s),1)+' мс'],['Первый удар',firstSec(s)==null?'—':fmt(firstSec(s),true)],['Трек',s.audio.kind==='file'?(s.audio.name||'файл'):'гайд-трек'],
-['Табулатура',s.gp&&s.gp.text?hash(s.gp.text)+' · '+s.gp.text.length+' симв.':'нет'],['Папка',s.folder],
+['Папка',s.folder],
 ['На диске',s.disk?new Date(s.disk.at).toLocaleString('ru-RU'):'нет']];
 body.innerHTML='<div class="row" style="align-items:flex-start"><div class="cover" style="background:linear-gradient(135deg,hsl('+s.hue+',85%,60%),hsl('+((s.hue+70)%360)+',80%,38%))">'+(cov?'<img src="'+cov+'">':esc(ini2(s)))+'</div>'+
 '<div style="flex:1;min-width:0"><div class="lbl">Нот по сложностям</div>'+
@@ -1918,9 +1747,6 @@ if(s.prevEnd<=s.prevStart)out.push({k:'warn',t:'Превью не задано',
 fix:{label:'Задать',fn:()=>{pushH();const st=d*.3;s.prevStart=Math.round(st*1000);s.prevEnd=Math.round(Math.min(d-.5,st+20)*1000);touch(s);renderAll();}}});
 if(n.length&&!s.notes.Hard.length&&!s.notes.Medium.length&&!s.notes.Easy.length)
 out.push({k:'info',t:'Только Expert',d:'Авто-редукция построит остальные.',fix:{label:'Построить',fn:()=>doReduce(true,true,true)}});
-const gp=gpOf(s);
-if(gp&&!gp.diag.notes)out.push({k:'warn',t:'Табулатура не разобрана',d:'Настрой строки системы и сетку вручную.',fix:{label:'Разбор',fn:()=>goTab('tab')}});
-if(gp&&gp.diag.unmapped.length)out.push({k:'info',t:'GM без соответствия: '+gp.diag.unmapped.join(', '),d:'Назначь линии строкам вручную.',fix:{label:'Разбор',fn:()=>goTab('tab')}});
 const off=(s.sections||[]).filter(e=>mTick(s,e.tick)%BT(s)!==0);
 if(off.length)out.push({k:'info',t:off.length+' секций не на сильной доле',d:'Выравнивание делает прогресс-бар аккуратнее.',
 fix:{label:'Выровнять',fn:()=>{pushH();s.sections.forEach(e=>e.tick=Math.round(e.tick/BT(s))*BT(s));touch(s);renderAll();}}});
@@ -1946,7 +1772,7 @@ function doReduce(h,m,e){const s=cur();if(!s)return;if(!s.notes.Expert.length)re
 pushH();const ex=baked(s,'Expert');if(h)s.notes.Hard=reduce(ex,'Hard');if(m)s.notes.Medium=reduce(ex,'Medium');if(e)s.notes.Easy=reduce(ex,'Easy');
 inval(s);renderAll();resched();toast('Упрощённые партии построены','ok');}
 function renderAll(){renderShell();renderLib();renderTop();renderStats();renderStorage();syncCtl();renderPads();renderPadMap();
-if(hasP()){renderSong();renderTxt();renderCheck();renderHW();if(ui.tab==='diff')renderDiff();if(ui.tab==='tab')renderTab();
+if(hasP()){renderSong();renderTxt();renderCheck();renderHW();if(ui.tab==='diff')renderDiff();
 if(ui.tab==='folder')renderFolder();if(ui.tab==='sync')renderSync();}wdirty=true;}
 
 /* ============ exports ============ */
@@ -1976,7 +1802,7 @@ dl(name,blob);toast('Структура собрана: '+fmtB(blob.size),'ok');
 /* ============ project ops ============ */
 function selectSong(id){if(A.on)pause();S.cur=id;SEL=[];H.u.length=0;H.r.length=0;A.warn='';
 const s=cur(),f=s&&s.notes.Expert.length?eff(s,s.notes.Expert[0].t):0;
-ui.editTick=f;ui.editPos=s?t2s(s,f):0;wdirty=true;tdirty.c=false;tdirty.i=false;tabPage=0;
+ui.editTick=f;ui.editPos=s?t2s(s,f):0;wdirty=true;tdirty.c=false;tdirty.i=false;
 renderAll();save();if(s)prepare(s);}
 function newProject(){modal('Новый проект',
 '<div class="g2"><div class="f"><span class="lbl">Название</span><input class="inp" id="npName" value="Моя песня"></div>'+
@@ -2015,7 +1841,7 @@ modal(many?'Удалить проекты ('+list.length+')':'Удалить п�
 [{label:'Удалить',cls:'dg',fn:()=>{const also=D.root&&$('#delDisk')&&$('#delDisk').checked;doDelete(ids,also);}},{label:'Отмена',fn:()=>{}}]);}
 async function doDelete(ids,also){const backup=S.songs.slice(),bc=S.cur,rm=S.songs.filter(s=>ids.indexOf(s.id)>=0);
 S.songs=S.songs.filter(s=>ids.indexOf(s.id)<0);
-ids.forEach(id=>{S.bulk.delete(id);RT.buf.delete(id);RT.bkey.delete(id);RT.peaks.delete(id);RT.ana.delete(id);RT.dens.delete(id);RT.gp.delete(id);RT.prep.delete(id);
+ids.forEach(id=>{S.bulk.delete(id);RT.buf.delete(id);RT.bkey.delete(id);RT.peaks.delete(id);RT.ana.delete(id);RT.dens.delete(id);RT.prep.delete(id);
 const u=RT.cov.get(id);if(u){try{URL.revokeObjectURL(u);}catch(e){}RT.cov.delete(id);}});
 if(!S.songs.some(s=>s.id===S.cur))S.cur=S.songs[0]?S.songs[0].id:null;
 if(!S.songs.length){if(A.on)stop();SEL=[];}
@@ -2025,7 +1851,7 @@ toast('Удалено проектов: '+rm.length,'warn',{label:'Отмени�
 save();renderAll();if(D.root&&also)writeAll(false);toast('Проекты восстановлены','ok');}});}
 function wipeAll(){modal('Очистить всё хранилище','<p class="muted" style="margin:0 0 9px">Будут удалены <b style="color:#fff">все '+S.songs.length+' проектов</b>, тексты табулатур и исходники из браузера. Папки на диске останутся.</p>',
 [{label:'Очистить всё',cls:'dg',fn:async()=>{if(A.on)stop();
-for(const s of S.songs){await purge(s.id);RT.buf.delete(s.id);RT.bkey.delete(s.id);RT.peaks.delete(s.id);RT.ana.delete(s.id);RT.dens.delete(s.id);RT.gp.delete(s.id);
+for(const s of S.songs){await purge(s.id);RT.buf.delete(s.id);RT.bkey.delete(s.id);RT.peaks.delete(s.id);RT.ana.delete(s.id);RT.dens.delete(s.id);
 const u=RT.cov.get(s.id);if(u){try{URL.revokeObjectURL(u);}catch(e){}RT.cov.delete(s.id);}}
 S.songs=[];S.cur=null;S.bulk.clear();S.views=[];SEL=[];H.u.length=0;H.r.length=0;
 await IDB.clear('f');try{localStorage.removeItem(STORE);}catch(e){}
@@ -2037,26 +1863,6 @@ if(/^\s*\[song\]/im.test(t)&&/^\s*name\s*=/im.test(t))return 'ini';
 if(t.split(/\r?\n/).filter(isTabLine).length>=3)return 'tab';return '?';}
 async function addSource(s,file,kind){const b=new Uint8Array(await file.arrayBuffer());await putFile(s.id,file.name,b);
 if(!(s.sources||[]).some(f=>f.name===file.name))s.sources.push({name:file.name,kind,size:b.length,added:Date.now()});return b;}
-function songFromTab(text,fname){const cfg={lines:0,lead:2,grid:0,map:{}};
-const probe=parseGP(text,cfg,BAR);
-const s=blank({name:probe.meta.title||fname.replace(/\.[^.]+$/,''),artist:probe.meta.artist||'Unknown Artist',
-source:'tab',charter:'Guitar Pro → Forge',hue:150,gp:{text,cfg}});
-if(probe.meta.tempo){s.bpm=probe.meta.tempo;s.tempo=[{tick:0,bpm:probe.meta.tempo}];}
-const gp=gpOf(s)||probe,res=tabNotes(gp,'cym','accent');
-s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');
-s.audio.bars=Math.max(32,gp.bars.length+4);s.sections=[{tick:0,name:'Intro'},{tick:BAR*8,name:'Verse'},{tick:BAR*24,name:'Chorus'}];
-const dd=gDur(s);s.prevStart=Math.round(dd*.3*1000);s.prevEnd=Math.round(Math.min(dd-.5,dd*.3+20)*1000);
-s.folder=folderName(s);return{s,gp,res};}
-function tabReport(s,gp,res,fname){const d=gp.diag;
-modal('Табулатура загружена','<div class="fl">'+
-[['Файл',fname],['Текст в проекте',hash(s.gp.text)+' · '+s.gp.text.length+' симв.'],['Строк найдено',d.lines],
-['Систем / строк в системе',d.systems+' / '+d.staff],['Тактов',d.bars],['Нот распознано',res.notes.length],
-['GM без соответствия',d.unmapped.length?d.unmapped.join(', '):'нет'],['Tempo в шапке',gp.meta.tempo||'не указан'],
-['Темп проекта',(s.tempo&&s.tempo.length>1?s.tempo.map(t=>t.bpm).join(' → '):(s.tempo&&s.tempo[0]?s.tempo[0].bpm:s.bpm))+' BPM']]
-.map(r=>'<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('')+'</div>'+
-(res.notes.length?'<p class="muted" style="font-size:11.5px;margin-top:9px">Партия построена только из этого текста. Никаких встроенных табулатур в студии нет.</p>'
-:'<p style="font-size:11.5px;margin-top:9px;color:var(--warn)">Ноты не распознаны. Открой «Разбор» и укажи число строк в системе и сетку такта вручную — текст сохранён.</p>'),
-[{label:'Открыть хайвей',cls:'acc',fn:()=>goTab('hw')},{label:'Диагностика разбора',cls:res.notes.length?'':'mag',fn:()=>goTab('tab')}]);}
 async function handleFiles(list){const files=Array.from(list);if(!files.length)return;let s=cur(),created=false;
 for(const f of files){const e=ext(f.name);
 if(e==='mid'||e==='midi'){const bytes=new Uint8Array(await f.arrayBuffer());const m=parseMidi(bytes);
@@ -2064,7 +1870,7 @@ if(!m.ok){toast('MIDI не прочитан: '+m.error,'bad');continue;}
 const has=!!cur();
 const apply=async(target)=>{if(target==='new'||!has){const r=songFromMidi(bytes,f.name,m);
 S.songs.unshift(r.s);selectSong(r.s.id);await addSource(r.s,f,'midi');touch(r.s);created=true;midiReport(r.s,r.m,r.res,f.name);}
-else{const t=cur();pushH();const res=midiNotes(m,$('#confPolicy').value,$('#ohPolicy').value);
+else{const t=cur();pushH();const res=midiNotes(m,'cym','accent');
 applyMidi(t,m,res);await addSource(t,f,'midi');refreshGuide(t);inval(t);touch(t);renderAll();prepare(t);resched();midiReport(t,m,res,f.name);}};
 if(has){modal('Куда загрузить MIDI?','<p class="muted" style="margin:0 0 9px">Файл <b style="color:#fff">'+esc(f.name)+'</b>. Можно создать новый проект или заменить партию в текущем «'+esc(cur().name)+'».</p>',
 [{label:'В текущий проект',cls:'mag',fn:()=>apply('cur')},{label:'Новый проект',cls:'acc',fn:()=>apply('new')},{label:'Отмена',fn:()=>{}}]);}
@@ -2072,7 +1878,7 @@ else await apply('new');
 continue;}
 if(e==='json'){try{const d=JSON.parse(await f.text());
 if(d&&d.notes&&d.name){const ns=Object.assign(blank(),d);ns.id=uid();ns.folder=folderName(ns);ns.disk=null;
-ns.gp=Object.assign({text:null,cfg:{lines:0,lead:2,grid:0,map:{}}},d.gp||{});
+delete ns.gp;
 DIFFS.forEach(k=>sortN(ns.notes[k]||[]));S.songs.unshift(ns);selectSong(ns.id);created=true;toast('Проект восстановлен из project.json','ok');continue;}}catch(err){}
 toast('Не удалось прочитать project.json','warn');continue;}
 if(['chart','txt','ini','tab'].indexOf(e)>=0){const text=await f.text(),kind=detect(text);
@@ -2084,17 +1890,7 @@ modal('Импорт .chart','<div class="fl">'+[['Resolution',p.res+' → 192'],
 .concat(DIFFS.map(d=>[d+'Drums',ns.notes[d].length])).map(r=>'<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('')+'</div>'+
 '<p class="muted" style="font-size:11.5px;margin-top:9px">Импортировано '+total+' нот. Загрузи mp3 и подстрой полосу СИНХРОН.</p>',
 [{label:'Синхрон',cls:'mag',fn:()=>goTab('sync')},{label:'Хайвей',cls:'acc',fn:()=>goTab('hw')}]);}
-else if(kind==='tab'){const has=!!cur();
-const apply=async(target)=>{if(target==='new'||!has){const r=songFromTab(text,f.name);S.songs.unshift(r.s);selectSong(r.s.id);
-await addSource(r.s,f,'tab');touch(r.s);created=true;tabReport(r.s,r.gp,r.res,f.name);}
-else{const t=cur();pushH();t.gp={text,cfg:{lines:0,lead:2,grid:0,map:{}}};RT.gp.delete(t.id);
-const gp=gpOf(t),res=tabNotes(gp,$('#confPolicy').value,$('#ohPolicy').value);
-t.notes.Expert=res.notes;t.notes.Hard=reduce(res.notes,'Hard');t.notes.Medium=reduce(res.notes,'Medium');t.notes.Easy=reduce(res.notes,'Easy');
-t.source='tab';applyTabTempo(t,gp,false);renderHW();
-await addSource(t,f,'tab');invalAudio(t);touch(t);renderAll();prepare(t);tabReport(t,gp,res,f.name);}};
-if(has){modal('Куда загрузить табулатуру?','<p class="muted" style="margin:0 0 9px">Файл <b style="color:#fff">'+esc(f.name)+'</b>. Можно создать новый проект или заменить текст табулатуры в текущем «'+esc(cur().name)+'».</p>',
-[{label:'В текущий проект',cls:'mag',fn:()=>apply('cur')},{label:'Новый проект',cls:'acc',fn:()=>apply('new')},{label:'Отмена',fn:()=>{}}]);}
-else await apply('new');}
+else if(kind==='tab'){toast('ASCII-табулатура (.txt) больше не импортируется: экспортируй из Guitar Pro MIDI (.mid)','bad');}
 else if(kind==='ini'){const o=parseIni(text);
 if(!s){const ns=blank();applyIni(ns,o);ns.folder=folderName(ns);S.songs.unshift(ns);selectSong(ns.id);s=ns;created=true;}
 else{pushH();applyIni(s,o);}
@@ -2129,13 +1925,6 @@ touch(s);renderSong();renderLib();renderFolder();toast('Обложка загр�
 $('#fAudio').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
 $('#fCover').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
 $('#fImport').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
-$('#fTab').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const s=cur();if(!s)return;
-const text=await f.text();if(detect(text)!=='tab')return toast('Это не похоже на ASCII-табулатуру','bad');
-pushH();s.gp={text,cfg:{lines:0,lead:2,grid:0,map:{}}};RT.gp.delete(s.id);
-const gp=gpOf(s),res=tabNotes(gp,$('#confPolicy').value,$('#ohPolicy').value);
-if(res.notes.length){s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');s.source='tab';}
-applyTabTempo(s,gp,false);
-await addSource(s,f,'tab');inval(s);renderAll();resched();tabReport(s,gp,res,f.name);};
 ['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)handleFiles(e.dataTransfer.files);});
 ['audioDrop','srcDrop'].forEach(id=>{const el=$('#'+id);if(!el)return;
@@ -2191,28 +1980,20 @@ b.innerHTML='<span class="k">'+l.key+'</span><span class="cy" id="pcy'+l.i+'"></
 b.addEventListener('pointerdown',e=>{e.preventDefault();trigger(l.i,l.cym&&(e.shiftKey||ui['c'+l.i]),.95);});box.appendChild(b);});}
 
 /* ============ tempo из табулатуры + темп на хайвее ============ */
-function applyTabTempo(s,gp,notify){if(!s||!gp)return false;const tb=gp.meta.tempo;if(!(tb>=20&&tb<=400))return false;
-const flat=!s.tempo||s.tempo.length<2||(s.tempo.length===2&&Math.abs(s.tempo[0].bpm-s.tempo[1].bpm)<0.05);
-if(flat&&Math.abs((s.bpm||120)-tb)<0.05)return false;
-pushH();s.tempo=[{tick:0,bpm:tb}];s.ts=[{tick:0,num:s.tsNum||4,den:s.tsDen||4}];s.bpm=tb;
-RT.gp.delete(s.id);refreshGuide(s);inval(s);renderAll();resched();
-if(notify!==false)toast('Темп '+tb+' BPM подтянут из табулатуры','ok',{label:'Отменить',fn:undo});
-return true;}
 function renderHW(){const s=cur(),el=$('#hwBpmBar');if(!el)return;
 if(!s){el.style.display='none';return;}el.style.display='';
 const g=segs(s),at=A.on?Math.max(0,s2t(s,pos())):ui.editTick;let q=g[0];for(const x of g)if(x.tick<=at)q=x;
 const live=A.on&&Math.abs(q.bpm-s.bpm)>=0.05;
 $('#hwBpmVal').value=Math.round(q.bpm*10)/10;$('#hwBpmBar').title=live?('сейчас играет '+q.bpm+' BPM · т.'+barOf(s,raw(s,at))):'';
 $('#hwBpmSeg').textContent=live?(q.bpm+' BPM · т.'+barOf(s,q.tick)+' · в игре'):('вся партия · '+g.length+(g.length===1?' сегмент':' сегмента'));
-const gp=gpOf(s),tb=gp&&gp.meta.tempo;const c=$('#hwBpmTab');
-if(tb>=20&&tb<=400&&Math.abs((s.tempo&&s.tempo.length?s.tempo[0].bpm:s.bpm)-tb)>=0.05){c.style.display='';c.textContent='📥 '+tb+' из таб';}else c.style.display='none';}
+}
 function setHWBpm(v){const s=cur();if(!s)return;v=clamp(parseFloat(v)||120,20,400);
 if(Math.abs(s.bpm-v)<0.05){renderHW();return;}
 pushH();const g=s.tempo&&s.tempo.length?s.tempo:[{tick:0,bpm:s.bpm||120}];
 if(g.length<=1){s.tempo=[{tick:0,bpm:v}];s.ts=[{tick:0,num:s.tsNum||4,den:s.tsDen||4}];s.bpm=v;}
 else{const at=A.on?Math.max(0,s2t(s,pos())):ui.editTick;let q=g[0];for(const x of g)if(x.tick<=at)q=x;
 q.bpm=v;if(Math.abs(g[g.length-1].bpm-v)<0.05)s.bpm=g[g.length-1].bpm;else s.bpm=v;}
-RT.gp.delete(s.id);refreshGuide(s);inval(s);renderSong();resched();renderHW();save();}
+refreshGuide(s);inval(s);renderSong();resched();renderHW();save();}
 function nudgeHWBpm(d){const s=cur();if(!s)return;const el=$('#hwBpmVal');
 setHWBpm(clamp((parseFloat(el&&el.value)||s.bpm||120)+d,20,400));}
 
@@ -2429,7 +2210,7 @@ function goTab(name){if(!hasP()&&name!=='guide')return;ui.tab=name;
 $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===name));
 $$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===name));
 if(name==='txt')renderTxt();if(name==='check')renderCheck();if(name==='song')renderSong();
-if(name==='diff')renderDiff();if(name==='tab')renderTab();if(name==='folder')renderFolder();if(name==='sync')renderSync();if(name==='hw'){wdirty=true;renderHW();}}
+if(name==='diff')renderDiff();if(name==='folder')renderFolder();if(name==='sync')renderSync();if(name==='hw'){wdirty=true;renderHW();}}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)goTab(b.dataset.tab);});
 $('#btnPlay').onclick=async()=>{const s=cur();if(!s){toast('Сначала создай проект','warn');return;}
 if(A.on){pause();return;}const btn=$('#btnPlay');
@@ -2563,27 +2344,11 @@ $('#btnFixShift').onclick=()=>applyMany(DROWS.filter(r=>r.kind==='shift'),'Сд�
 $('#btnAcceptAll').onclick=()=>{const rows=DROWS.filter(r=>r.kind!=='same'),r=refSong();if(!rows.length)return toast('Различий нет','ok');
 modal('Принять все различия','<p class="muted" style="margin:0 0 9px">Из <b style="color:#fff">'+esc(r?r.name:'')+'</b> в <b style="color:#fff">'+esc(cur().name)+'</b> будет применено '+rows.length+' изменений. Действие можно отменить.</p>',
 [{label:'Применить всё',cls:'ok',fn:()=>applyMany(rows,'Сведение выполнено')},{label:'Отмена',fn:()=>{}}]);};
-$('#tabPrev').onclick=()=>{tabPage--;renderTab();};$('#tabNext').onclick=()=>{tabPage++;renderTab();};
-$('#tabPage').onchange=()=>{tabPage=0;renderTab();};$('#tabRaw').onchange=renderTab;
-$('#confPolicy').onchange=()=>rebuildTab(false);$('#ohPolicy').onchange=()=>rebuildTab(false);
-$('#tabRebuild').onclick=()=>rebuildTab(true);$('#tabReplace').onclick=()=>$('#fTab').click();
-$('#tabTempo').onclick=()=>{const s=cur(),gp=gpOf(s);if(!s||!gp)return toast('В проекте нет табулатуры','warn');
-if(!(gp.meta.tempo>=20&&gp.meta.tempo<=400))return toast('В шапке табулатуры нет строки Tempo (Tempo = 120)','warn');
-applyTabTempo(s,gp);};
 (()=>{const v=$('#hwBpmVal');if(!v)return;
 v.addEventListener('change',e=>setHWBpm(e.target.value));
 v.addEventListener('keydown',e=>{if(e.key==='Enter'){setHWBpm(v.value);v.blur();}});
 $('#hwBpmUp').onclick=()=>nudgeHWBpm(1);$('#hwBpmDn').onclick=()=>nudgeHWBpm(-1);
-$('#hwBpmTab').onclick=()=>{const s=cur(),gp=gpOf(s);if(s&&gp)applyTabTempo(s,gp);};})();
-$('#gpLines').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.lines=parseInt(e.target.value,10)||0;RT.gp.delete(s.id);save();renderTab();};
-$('#gpLead').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.lead=clamp(parseInt(e.target.value,10)||0,0,8);RT.gp.delete(s.id);save();renderTab();};
-$('#gpGrid').onchange=e=>{const s=cur();if(!s)return;s.gp.cfg.grid=parseInt(e.target.value,10)||0;RT.gp.delete(s.id);save();renderTab();};
-$('#gpLineMap').addEventListener('change',e=>{const t=e.target;if(t.dataset.lm==null)return;const s=cur();if(!s)return;
-const v=parseInt(t.value,10);if(v<0)delete s.gp.cfg.map[+t.dataset.lm];else s.gp.cfg.map[+t.dataset.lm]=v;RT.gp.delete(s.id);save();renderTab();});
-$('#tabHere').onclick=()=>{const s=cur(),gp=gpOf(s);if(!gp)return;const b=barOf(s,raw(s,A.on?s2t(s,pos()):ui.editTick));
-const i=gp.bars.findIndex(x=>x.no===b);tabPage=Math.max(0,Math.floor(Math.max(0,i)/+$('#tabPage').value));renderTab();};
-$('#tabBars').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;const s=cur();if(!s)return;
-seek(t2s(s,eff(s,(+b.dataset.goto-1)*BT(s))));goTab('hw');});
+})();
 $('#guideNav').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const el=$('#'+b.dataset.g);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});});
 $$('[data-r]').forEach(b=>b.onclick=()=>{const el=$('#'+b.dataset.r);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});});
 $('#llUp').onclick=()=>$('#libList').scrollTo({top:0,behavior:'smooth'});
