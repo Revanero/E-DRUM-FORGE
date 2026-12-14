@@ -410,7 +410,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
       <button data-exp="json"><span>🧾</span><span>project.json<small>состояние проекта</small></span></button>
       <hr>
       <button data-exp="all"><span>📚</span><span>Все проекты: DLC .zip<small>по папке на проект</small></span></button>
-      <button data-exp="import"><span>📥</span><span>Импорт материалов<small>.chart / .txt / GP-таб / аудио / обложка</small></span></button>
+      <button data-exp="import"><span>📥</span><span>Импорт материалов<small>.chart / .mid / .txt / аудио / обложка</small></span></button>
     </div>
   </div>
 </header>
@@ -472,7 +472,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
     <div class="welcome on" id="welcome">
       <div class="hero"><div class="hero-in"><div>
         <h1>Студия ударных<br>для Clone Hero</h1>
-        <p>Здесь нет ни одного встроенного чарта: всё, что ты видишь, приходит только из твоих файлов. Загрузи <b>.chart</b> из Moonscraper или ASCII-табулатуру Guitar Pro, добавь mp3 — и двигай всю партию в реальном времени, пока она не сядет на начало музыки.</p>
+        <p>Здесь нет ни одного встроенного чарта: всё, что ты видишь, приходит только из твоих файлов. Загрузи <b>.chart</b> из Moonscraper, <b>.mid</b> (MIDI-экспорт Guitar Pro — точнее всего) или ASCII-табулатуру, добавь mp3 — и двигай всю партию в реальном времени, пока она не сядет на начало музыки.</p>
         <div class="chips"><span class="chip mag">живой сдвиг ±мс</span><span class="chip info">Resolution 192</span><span class="chip ok">тарелки 66/67/68</span><span class="chip warn">Web MIDI</span><span class="chip">4 сложности</span></div>
       </div>
       <svg class="kit" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="150" rx="86" ry="34" fill="rgba(124,58,237,.18)"/>
@@ -486,7 +486,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
       </div></div>
       <div class="qcards">
         <button class="qc" id="qcNew" style="--c:var(--yel)"><div class="ic2">🥁</div><b>Новый проект</b><small>Название, артист, BPM и размер. Дальше — грув-генератор, запись с MIDI или рисование нот мышью.</small></button>
-        <button class="qc" id="qcImport" style="--c:var(--bl)"><div class="ic2">📥</div><b>Импорт материалов</b><small>.chart из Moonscraper, .txt с табулатурой Guitar Pro, song.ini, mp3/ogg/wav и обложка. Можно перетащить в окно.</small></button>
+        <button class="qc" id="qcImport" style="--c:var(--bl)"><div class="ic2">📥</div><b>Импорт материалов</b><small>.chart из Moonscraper, .mid (MIDI) и .txt с табулатурой Guitar Pro, song.ini, mp3/ogg/wav и обложка. Можно перетащить в окно.</small></button>
         <button class="qc" id="qcDisk" style="--c:var(--grn)"><div class="ic2">📁</div><b>Подключить папку</b><small>Каталог, где лежит этот HTML: студия создаст там папку проекта с «изначальные материалы» и «готовый проект».</small></button>
       </div>
       <div class="grid2">
@@ -756,6 +756,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
               <tr><td>по сетке (тики)</td><td>Постоянное число тиков, привязка к темп-карте.</td><td>Нужно сдвинуть ровно на такт или долю.</td></tr></table>
           </div></div>
           <div class="card" id="g1"><div class="cb"><h4>Разбор ASCII-табулатуры</h4>
+            <p><b>Точнее всего — импорт .mid (MIDI).</b> В Guitar Pro: File → Export → MIDI. Студия читает MIDI-события напрямую: точные тики, velocity, темп-карту и размеры, ударная партия берётся с канала 10 (GM). ASCII-экспорт менее надёжен: системы без тактовых черт <code>|</code> и нестандартные ширины тактов могут терять ноты.</p>
             <p>В студии нет ни одной встроенной табулатуры. Текст берётся только из файла, который ты загрузил, и хранится внутри этого проекта. Пересборка всегда читает этот текст.</p>
             <ul><li>Строки системы определяются автоматически по одинаковой нарезке тактов — 3, 4, 5, 6, 7 и 8 строк читаются одинаково.</li>
               <li>Ширина такта задаёт сетку: 7 симв. → одна доля, 16 → четверти, 28 → восьмые, 52 → шестнадцатые. Если авто не угадал, поставь сетку вручную.</li>
@@ -881,7 +882,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
 <div class="boot" id="boot"><div><h1>E-DRUM FORGE</h1><p>CLONE HERO CUSTOM DLC STUDIO</p><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div></div>
 <input type="file" id="fAudio" accept=".ogg,.mp3,.wav,.m4a,.flac,.opus,audio/*" hidden>
 <input type="file" id="fCover" accept="image/*" hidden>
-<input type="file" id="fImport" accept=".chart,.ini,.txt,.json,.mp3,.ogg,.wav,.m4a,.flac,.png,.jpg,.jpeg,.webp" multiple hidden>
+<input type="file" id="fImport" accept=".chart,.ini,.txt,.mid,.midi,.json,.mp3,.ogg,.wav,.m4a,.flac,.png,.jpg,.jpeg,.webp" multiple hidden>
 <input type="file" id="fTab" accept=".txt,.chart,.tab" hidden>
 
 <script>
@@ -908,7 +909,7 @@ const GMN={35:'Acoustic Bass Drum',36:'Bass Drum 1',37:'Side Stick',38:'Acoustic
 41:'Low Floor Tom',42:'Closed Hi-Hat',43:'High Floor Tom',44:'Pedal Hi-Hat',45:'Low Tom',46:'Open Hi-Hat',47:'Low-Mid Tom',
 48:'Hi-Mid Tom',49:'Crash 1',50:'High Tom',51:'Ride 1',52:'Chinese',53:'Ride Bell',54:'Tambourine',55:'Splash',56:'Cowbell',
 57:'Crash 2',59:'Ride 2'};
-const SRC={chart:'Moonscraper',tab:'GP-таб',merge:'сведение',new:'новый'};
+const SRC={chart:'Moonscraper',tab:'GP-таб',midi:'MIDI',merge:'сведение',new:'новый'};
 function fmt(s,ms){s=Math.max(0,s||0);const m=Math.floor(s/60),x=s-m*60;return m+':'+(ms?(x<10?'0':'')+x.toFixed(3):String(Math.floor(x)).padStart(2,'0'));}
 function fmtB(b){return b>1048576?(b/1048576).toFixed(1)+' МБ':b>1024?(b/1024).toFixed(0)+' КБ':(b||0)+' Б';}
 function sgn(v,d){const n=+v||0;return (n>0?'+':'')+n.toFixed(d==null?0:d);}
@@ -1107,6 +1108,102 @@ conf.push({tick:arr[0].tick,lane:arr[0].lane,bar:b.no,notes:arr.map(h=>h.midi),p
 let v=vel(p.lane,p.cym,p.slot);if(oh==='accent'&&p.midi===46)v=1;if(p.art==='g')v=.35;if(p.art==='>')v=1;
 out.push({t:p.tick,l:p.lane,c:p.cym,v});});});
 return{notes:dedupe(out),conflicts:conf};}
+
+/* ============ MIDI-файл (Guitar Pro → Export → MIDI) ============ */
+function parseMidi(bytes){
+const fail=error=>({ok:false,error});
+try{
+if(!bytes||bytes.length<14)return fail('файл слишком мал');
+const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+const tag=o=>String.fromCharCode(bytes[o],bytes[o+1],bytes[o+2],bytes[o+3]);
+if(tag(0)!=='MThd')return fail('нет заголовка MThd — это не MIDI-файл');
+const hl=dv.getUint32(4),format=dv.getUint16(8),ntrk=dv.getUint16(10),div=dv.getUint16(12);
+if(div&0x8000)return fail('SMPTE-таймкод не поддерживается — нужен экспорт с разрешением PPQ');
+const ppq=div&0x7FFF;if(!ppq)return fail('нулевое разрешение PPQ');
+const k=TPQ/ppq;
+let p=8+hl;const tracks=[],tempo=[],ts=[],markers=[];let seqName='';
+const vlq=()=>{let v=0;for(let i=0;i<4&&p<bytes.length;i++){const b=bytes[p++];v=(v<<7)|(b&0x7F);if(!(b&0x80))break;}return v;};
+const txt=(o,n)=>{let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(bytes[o+i]);return s;};
+for(let t=0;t<ntrk&&p+8<=bytes.length;t++){
+if(tag(p)!=='MTrk'){p+=8+dv.getUint32(p+4);continue;}
+const end=p+8+dv.getUint32(p+4);p+=8;
+let tick=0,run=0,name='';const notes=[],chs={};
+while(p<end){
+tick+=vlq();
+let st=bytes[p];
+if(st<0x80){if(!run){p=end;break;}st=run;}else{p++;if(st<0xF0)run=st;}
+if(st===0xFF){const ty=bytes[p++],ln=vlq(),o=p;p+=ln;run=0;
+if(ty===0x51&&ln>=3)tempo.push({tick,bpm:60000000/((bytes[o]<<16)|(bytes[o+1]<<8)|bytes[o+2])});
+else if(ty===0x58&&ln>=2)ts.push({tick,num:bytes[o]||4,den:Math.pow(2,bytes[o+1])||4});
+else if(ty===0x06){const nm=txt(o,ln).trim();if(nm)markers.push({tick,name:nm});}
+else if(ty===0x03&&!name)name=txt(o,ln).trim();
+else if(ty===0x2F){p=end;break;}}
+else if(st===0xF0||st===0xF7){p+=vlq();run=0;}
+else{const ty=st&0xF0,ch=st&0x0F;
+if(ty===0x90){const n=bytes[p++],v=bytes[p++];if(v>0){notes.push({tick,ch,note:n,vel:v});chs[ch]=1;}}
+else if(ty===0xC0||ty===0xD0)p+=1;
+else p+=2;}}
+p=end;
+tracks.push({name,notes,chs:Object.keys(chs).map(Number)});
+if(t===0&&name)seqName=name;}
+const cv=a=>{const m=new Map();a.forEach(x=>{const t=Math.round(x.tick*k);m.set(t,Object.assign({},x,{tick:t}));});
+return Array.from(m.values()).sort((x,y)=>x.tick-y.tick);};
+let tempo2=cv(tempo.map(x=>({tick:x.tick,bpm:Math.round(x.bpm*1000)/1000})));
+if(!tempo2.length)tempo2=[{tick:0,bpm:120}];
+if(tempo2[0].tick>0)tempo2.unshift({tick:0,bpm:120});
+let ts2=cv(ts);if(!ts2.length||ts2[0].tick>0)ts2.unshift({tick:0,num:4,den:4});
+const markers2=cv(markers);
+const drumTracks=[];let drumNotes=[],mode='ch10';
+tracks.forEach(tr=>{const c9=tr.notes.filter(n=>n.ch===9);if(c9.length){drumTracks.push(tr);drumNotes=drumNotes.concat(c9);}});
+if(!drumNotes.length){mode='gm';let best=null,bestScore=0;
+tracks.forEach(tr=>{if(!tr.notes.length)return;
+const inGm=tr.notes.filter(n=>n.note>=35&&n.note<=59).length;if(!inGm)return;
+const score=inGm/tr.notes.length+(/drum|ударн|perc|bater|schlag/i.test(tr.name)?.25:0);
+if(inGm/tr.notes.length>=.5&&score>bestScore){best=tr;bestScore=score;}});
+if(best){drumTracks.push(best);drumNotes=best.notes.slice();}}
+if(!drumNotes.length)return fail('в MIDI нет ударной партии (канал 10 или GM-ноты 35–59)');
+const unmapped=[],hits=[];
+drumNotes.forEach(n=>{const mp=GM[n.note];
+if(!mp){if(unmapped.indexOf(n.note)<0)unmapped.push(n.note);return;}
+hits.push({tick:Math.round(n.tick*k),lane:mp[0],cym:mp[1],midi:n.note,v:Math.max(.1,Math.min(1,n.vel/127))});});
+hits.sort((a,b)=>a.tick-b.tick||a.lane-b.lane);
+return{ok:true,name:seqName||(tracks[0]&&tracks[0].name)||'',tempo:tempo2,ts:ts2,markers:markers2,hits,
+diag:{format,ppq,tracks:tracks.length,drumTracks:drumTracks.map(tr=>tr.name||'без имени'),mode,
+raw:drumNotes.length,notes:hits.length,unmapped}};
+}catch(err){return fail('ошибка чтения MIDI: '+err.message);}}
+function midiNotes(m,pol,oh){const out=[],conf=[];if(!m||!m.ok)return{notes:[],conflicts:conf};
+const by=new Map();
+m.hits.forEach(h=>{const k=h.tick+':'+h.lane;if(!by.has(k))by.set(k,[]);by.get(k).push(h);});
+by.forEach(arr=>{let p=arr[0];
+if(arr.length>1){p=pol==='tom'?(arr.filter(h=>!h.cym)[0]||arr[0]):pol==='cym'?(arr.filter(h=>h.cym)[0]||arr[0]):arr[arr.length-1];
+conf.push({tick:arr[0].tick,lane:arr[0].lane,notes:arr.map(h=>h.midi),pick:p.midi});}
+let v=p.v;if(oh==='accent'&&arr.some(h=>h.midi===46))v=1;
+out.push({t:p.tick,l:p.lane,c:p.cym,v});});
+return{notes:dedupe(out),conflicts:conf};}
+function applyMidi(s,m,res){s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');
+s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');
+s.tempo=m.tempo;s.ts=m.ts;s.tsNum=m.ts[0].num;s.tsDen=m.ts[0].den;s.bpm=m.tempo[m.tempo.length-1].bpm;
+if(m.markers.length)s.sections=m.markers.map(x=>({tick:x.tick,name:x.name}));
+s.source='midi';
+const last=res.notes.length?res.notes[res.notes.length-1].t:0;
+s.audio.bars=Math.max(s.audio.bars||32,Math.ceil(last/BT(s))+4);}
+function songFromMidi(bytes,fname,m){m=m||parseMidi(bytes);if(!m.ok)return{m};
+const res=midiNotes(m,'cym','accent');
+const s=blank({name:m.name||fname.replace(/\.[^.]+$/,''),artist:'Unknown Artist',source:'midi',charter:'MIDI → Forge',hue:200});
+applyMidi(s,m,res);
+const dd=gDur(s);s.prevStart=Math.round(dd*.3*1000);s.prevEnd=Math.round(Math.min(dd-.5,dd*.3+20)*1000);
+s.folder=folderName(s);return{s,m,res};}
+function midiReport(s,m,res,fname){const d=m.diag;
+modal('MIDI импортирован','<div class="fl">'+
+[['Файл',fname],['Формат / PPQ',d.format+' / '+d.ppq+' → 192'],['Треков в файле',d.tracks],
+['Ударная партия',d.mode==='ch10'?'канал 10 (GM percussion)':d.drumTracks.join(', ')],
+['Нот распознано',res.notes.length],['GM без соответствия',d.unmapped.length?d.unmapped.join(', '):'нет'],
+['Конфликтов том/тарелка',res.conflicts.length],['Темп',m.tempo.map(t=>Math.round(t.bpm*10)/10).join(' → ')+' BPM'],
+['Размер',m.ts.map(t=>t.num+'/'+t.den).join(' → ')],['Секций из маркеров',m.markers.length]]
+.map(r=>'<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('')+'</div>'+
+(res.notes.length?'<p class="muted" style="font-size:11.5px;margin-top:9px">Ноты взяты из MIDI-событий: точные тики, сила удара (velocity) и темп-карта — без угадывания сетки по символам, как в ASCII.</p>'
+:'<p style="font-size:11.5px;margin-top:9px;color:var(--warn)">Ударные ноты не найдены. Проверь, что в Guitar Pro экспортирована именно ударная партия (канал 10).</p>'),
+[{label:'Синхрон',cls:'mag',fn:()=>goTab('sync')},{label:'Хайвей',cls:'acc',fn:()=>goTab('hw')}]);}
 
 /* ============ chart / ini ============ */
 function buildChart(s){const q=v=>'"'+String(v==null?'':v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
@@ -1611,7 +1708,7 @@ if(!(s.od||[]).length)ol.innerHTML='<div class="muted" style="font-size:11px">Ф
 function renderTab(){const s=cur();if(!s)return;const gp=gpOf(s),tools=$('#tabTools'),empty=$('#tabEmpty'),box=$('#tabBars');
 box.innerHTML='';
 if(!gp){tools.style.display='none';empty.style.display='';
-empty.innerHTML='<div class="empty"><span>В этом проекте нет табулатуры.<br>Загрузи .txt с ASCII-табулатурой Guitar Pro — текст сохранится внутри проекта, и разбор пойдёт только по нему.</span></div>';
+empty.innerHTML='<div class="empty"><span>В этом проекте нет ASCII-табулатуры.<br>Если партия импортирована из .mid (MIDI), разбор не нужен — ноты уже взяты из MIDI-событий. Загрузи .txt с ASCII-табулатурой Guitar Pro — текст сохранится внутри проекта, и разбор пойдёт только по нему.</span></div>';
 const b=document.createElement('button');b.className='btn acc sm';b.textContent='📥 Загрузить табулатуру в этот проект';b.onclick=()=>$('#fTab').click();empty.appendChild(b);
 $('#tabHead').textContent='нет текста';$('#tabRange').textContent='—';$('#tabBadge').textContent='0';return;}
 tools.style.display='';empty.style.display='none';empty.innerHTML='';
@@ -1935,6 +2032,17 @@ modal('Табулатура загружена','<div class="fl">'+
 [{label:'Открыть хайвей',cls:'acc',fn:()=>goTab('hw')},{label:'Диагностика разбора',cls:res.notes.length?'':'mag',fn:()=>goTab('tab')}]);}
 async function handleFiles(list){const files=Array.from(list);if(!files.length)return;let s=cur(),created=false;
 for(const f of files){const e=ext(f.name);
+if(e==='mid'||e==='midi'){const bytes=new Uint8Array(await f.arrayBuffer());const m=parseMidi(bytes);
+if(!m.ok){toast('MIDI не прочитан: '+m.error,'bad');continue;}
+const has=!!cur();
+const apply=async(target)=>{if(target==='new'||!has){const r=songFromMidi(bytes,f.name,m);
+S.songs.unshift(r.s);selectSong(r.s.id);await addSource(r.s,f,'midi');touch(r.s);created=true;midiReport(r.s,r.m,r.res,f.name);}
+else{const t=cur();pushH();const res=midiNotes(m,$('#confPolicy').value,$('#ohPolicy').value);
+applyMidi(t,m,res);await addSource(t,f,'midi');refreshGuide(t);inval(t);touch(t);renderAll();prepare(t);resched();midiReport(t,m,res,f.name);}};
+if(has){modal('Куда загрузить MIDI?','<p class="muted" style="margin:0 0 9px">Файл <b style="color:#fff">'+esc(f.name)+'</b>. Можно создать новый проект или заменить партию в текущем «'+esc(cur().name)+'».</p>',
+[{label:'В текущий проект',cls:'mag',fn:()=>apply('cur')},{label:'Новый проект',cls:'acc',fn:()=>apply('new')},{label:'Отмена',fn:()=>{}}]);}
+else await apply('new');
+continue;}
 if(e==='json'){try{const d=JSON.parse(await f.text());
 if(d&&d.notes&&d.name){const ns=Object.assign(blank(),d);ns.id=uid();ns.folder=folderName(ns);ns.disk=null;
 ns.gp=Object.assign({text:null,cfg:{lines:0,lead:2,grid:0,map:{}}},d.gp||{});
