@@ -987,7 +987,7 @@ if(d.disk){D.auto=d.disk.auto!==false;D.audio=!!d.disk.audio;}if(d.pad)PAD=d.pad
 /* ============ model / time ============ */
 function blank(o){const s={id:uid(),folder:'',name:'Новый проект',artist:'Мой проект',album:'Custom DLC',genre:'Rock',year:new Date().getFullYear(),
 charter:'E-DRUM Forge',icon:'edrum',phrase:'E-DRUM Forge · custom DLC',track:1,diffDrums:3,diffBand:-1,proDrums:true,fiveLane:false,keepExtras:false,
-delay:0,prevStart:15000,prevEnd:35000,bpm:120,tsNum:4,tsDen:4,tempo:[{tick:0,bpm:120}],ts:[{tick:0,num:4,den:4}],
+delay:0,origin:0,prevStart:15000,prevEnd:35000,bpm:120,tsNum:4,tsDen:4,tempo:[{tick:0,bpm:120}],ts:[{tick:0,num:4,den:4}],
 sections:[{tick:0,name:'Intro'}],od:[],extras:{},notes:{Expert:[],Hard:[],Medium:[],Easy:[]},
 audio:{kind:'guide',name:null,ext:'wav',size:0,duration:0,bars:32},sync:{mode:'ms',ms:0,ticks:0,meta:true},
 cover:null,coverExt:'png',sources:[],gp:{text:null,cfg:{lines:0,lead:2,grid:0,map:{}}},hue:Math.floor(Math.random()*360),
@@ -1412,7 +1412,7 @@ return buf;}).catch(e=>{if(RT.gen.get(s.id)===gen)RT.prep.delete(s.id);toast('А
 RT.prep.set(s.id,{key:want,p});return p;}
 function pos(){return A.on&&A.ctx?A.p0+(A.ctx.currentTime-A.t0)*ui.rate:(ui.editPos||0);}
 function buildSc(s){A.sc=notes(s).map(n=>({sec:t2s(s,eff(s,n.t)),l:n.l,c:n.c,v:n.v})).filter(n=>n.sec>=0).sort((a,b)=>a.sec-b.sec);
-A.bt=[];const d=s2t(s,dur(s))+TPQ*2;let t=0,i=0;while(t<d&&i<20000){const q=tsAt(s,t);A.bt.push({sec:t2s(s,eff(s,t)),acc:(t-q.pos)%q.bl===0});t+=TPQ;i++;}}
+A.bt=[];const d=s2t(s,dur(s))+TPQ*2,o=s.origin||0;let t=o-Math.ceil(o/TPQ)*TPQ,i=0;while(t<d&&i<20000){const q=tsAt(s,t);A.bt.push({sec:t2s(s,eff(s,t)),acc:(t-q.pos)%q.bl===0});t+=TPQ;i++;}}
 function stopSrc(){if(A.src){try{A.src.stop();}catch(e){}try{A.src.disconnect();}catch(e){}A.src=null;}}
 function play(p){const s=cur();if(!s)return;const c=resume();if(!c)return;
 const buf=validBuf(s);stopSrc();buildSc(s);const pp=clamp(p,0,dur(s));let at=c.currentTime;
@@ -1461,9 +1461,10 @@ const target=t2s(s,a[0].t);let t=kind==='start'?musicStart(s):nearOnset(s,t2s(s,
 if(t==null)return toast(kind==='start'?'Не нашёл начало музыки — снизь порог':'Всплеск не найден — расширь окно','warn');
 setMs(s,(t-target)*1000);renderSync();toast((kind==='start'?'Начало музыки':'Всплеск')+' на '+fmt(t,true)+' → сдвиг '+sgn(offMs(s),1)+' мс','ok');pulse();}
 function commitOff(){const s=cur();if(!s)return;if(!offOn(s))return toast('Сдвиг уже нулевой','warn');
-pushH();const g=ui.commitGrid||1,ms=offMs(s);DIFFS.forEach(d=>{s.notes[d]=baked(s,d);});
+pushH();const g=ui.commitGrid||1,ms=offMs(s),shift=Math.round(eff(s,0)/g)*g;DIFFS.forEach(d=>{s.notes[d]=baked(s,d);});
 if(sy(s).meta!==false){s.sections.forEach(e=>e.tick=Math.max(0,Math.round(eff(s,e.tick)/g)*g));
 (s.od||[]).forEach(p=>p.tick=Math.max(0,Math.round(eff(s,p.tick)/g)*g));}
+s.ts.forEach(t=>t.tick+=shift);s.origin=(s.origin||0)+shift;
 sy(s).ms=0;sy(s).ticks=0;SEL=[];inval(s);renderAll();resched();
 toast('Сдвиг '+sgn(ms,1)+' мс запечён в ноты','ok',{label:'Отменить',fn:undo});}
 function resetOff(){const s=cur();if(!s)return;const y=sy(s);if(!y.ms&&!y.ticks)return toast('Сдвиг и так ноль','ok');
@@ -2251,13 +2252,14 @@ for(let i=0;i<ts.length;i++){const bl=TPQ*4*(ts[i].num||4)/(ts[i].den||4);if(!(b
 const end=i+1<ts.length?ts[i+1].tick:gt+bl;
 for(let t=pos;t<end&&t<=gt+bl;t+=bl){if(t>=gb-bl)barNo.set(Math.round(t),no);no++;}
 pos=end;if(end>gt+bl)break;}}
-for(let t=Math.floor(gb/unit)*unit;t<=gt;t+=unit){const y=Math.round(yOf(eff(s,t),v,ppt))+.5;if(y<-2||y>H+2)continue;
-const bn=barNo.get(t),isBar=bn!=null,isBeat=Math.abs(t%TPQ)<1;
-const col=isBar?'rgba(255,210,39,.34)':isBeat?'rgba(180,150,255,.22)':Math.abs(t%step)<1?'rgba(180,150,255,.075)':fine.some(x=>Math.abs(t%x)<1)?'rgba(180,150,255,.045)':null;
+const o=s.origin||0;
+for(let t=o+Math.floor((gb-o)/unit)*unit;t<=gt;t+=unit){const y=Math.round(yOf(eff(s,t),v,ppt))+.5;if(y<-2||y>H+2)continue;
+const u=t-o,bn=barNo.get(t),isBar=bn!=null,isBeat=Math.abs(u%TPQ)<1;
+const col=isBar?'rgba(255,210,39,.34)':isBeat?'rgba(180,150,255,.22)':Math.abs(u%step)<1?'rgba(180,150,255,.075)':fine.some(x=>Math.abs(u%x)<1)?'rgba(180,150,255,.045)':null;
 if(!col)continue;
 hx.strokeStyle=col;hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();
 if(isBar){hx.fillStyle='rgba(255,210,39,.8)';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(String(bn),2,y-3);}}}
-segs(s).forEach((q,i)=>{if(!i)return;const y=yOf(eff(s,q.tick),v,ppt);if(y<-12||y>H+12)return;
+segs(s).forEach((q,i)=>{if(!i)return;const y=yOf(eff(s,q.tick+(s.origin||0)),v,ppt);if(y<-12||y>H+12)return;
 hx.strokeStyle='rgba(255,176,32,.7)';hx.setLineDash([3,3]);hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();hx.setLineDash([]);
 hx.fillStyle='#FFB020';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(q.bpm+' BPM',G.px+5*G.lw-58,y-4);});
 (s.sections||[]).forEach(e=>{const y=yOf(mTick(s,e.tick),v,ppt);if(y<-14||y>H+14)return;
