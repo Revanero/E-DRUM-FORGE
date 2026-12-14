@@ -597,6 +597,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
               <div class="row wrap"><label class="sw"><input type="checkbox" data-bind="ui.metro"><i></i>Метроном</label><label class="sw"><input type="checkbox" data-bind="ui.countIn"><i></i>Отсчёт</label><label class="sw"><input type="checkbox" data-bind="ui.ghost"><i></i>Другие сложности</label></div>
               <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Громкость кита</span><output data-show="ui.drumVol"></output></div><input type="range" min="0" max="1.4" step="0.02" data-bind="ui.drumVol"></div>
               <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Громкость трека</span><output data-show="ui.musicVol"></output></div><input type="range" min="0" max="1" step="0.02" data-bind="ui.musicVol"></div>
+              <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Громкость метронома</span><output data-show="ui.metroVol"></output></div><input type="range" min="0" max="1.4" step="0.02" data-bind="ui.metroVol"></div>
               <small class="muted" style="font-size:10.5px">Приглуши трек и оставь кит — или наоборот. Так проще услышать, кто раньше.</small></div></div>
         </div>
       </div></div>
@@ -778,7 +779,8 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
             <p>Буфер аудио привязан к <b>источнику</b> (имя файла + размер), а не просто к проекту. Синтез гайд-трека и декодирование mp3 идут асинхронно; результат устаревшей задачи теперь отбрасывается и не может перезаписать твой трек.</p>
             <ul><li>Гайд-трек звучит <b>только</b> если он выбран кнопкой «Включить гайд-трек».</li>
               <li>Если файл указан, но его байты потеряны после перезагрузки — студия честно скажет об этом и предложит выбрать файл, а не подставит синтез.</li>
-              <li>Индикатор «звук» в шапке и строка «Звучит сейчас» показывают реальный буфер.</li></ul>
+              <li>Индикатор «звук» в шапке и строка «Звучит сейчас» показывают реальный буфер.</li>
+              <li>Метроном кликает по долям и во время воспроизведения, и в отсчёте перед стартом («Отсчёт»). Громкость метронома — отдельный ползунок, не зависит от кита и трека.</li></ul>
           </div></div>
           <div class="card" id="g3"><div class="cb"><h4>Хранилище и папки</h4>
             <div class="tree">HTML-файл студии
@@ -857,6 +859,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
         <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Громкость</span><output data-show="ui.vol"></output></div><input type="range" min="0" max="1" step="0.01" data-bind="ui.vol"></div>
         <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Кит</span><output data-show="ui.drumVol"></output></div><input type="range" min="0" max="1.4" step="0.02" data-bind="ui.drumVol"></div>
         <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Трек</span><output data-show="ui.musicVol"></output></div><input type="range" min="0" max="1" step="0.02" data-bind="ui.musicVol"></div>
+        <div class="f"><div class="row" style="justify-content:space-between"><span class="lbl">Метроном</span><output data-show="ui.metroVol"></output></div><input type="range" min="0" max="1.4" step="0.02" data-bind="ui.metroVol"></div>
         <div class="row wrap"><label class="sw"><input type="checkbox" data-bind="ui.metro"><i></i>Метроном</label><label class="sw"><input type="checkbox" data-bind="ui.countIn"><i></i>Отсчёт</label></div>
         <span class="lbl">Тарелка по умолчанию</span>
         <div class="row wrap"><label class="sw"><input type="checkbox" data-bind="ui.c2"><i></i><span style="color:var(--yel)">Y</span></label>
@@ -934,7 +937,7 @@ const H={u:[],r:[]};
 const S={songs:[],cur:null,q:'',filter:'all',sort:'updated',views:[],bulk:new Set()};
 const D={root:null,pend:null,auto:true,audio:false,busy:false,q:false};
 const ui={tab:'hw',diff:'Expert',tool:'pen',snap:48,zoom:64,grid:true,ghost:false,od:true,metro:true,countIn:false,quantRec:true,
-latency:-35,rate:1,vol:.85,drumVol:.95,musicVol:.6,muted:false,c2:true,c3:true,c4:true,velAcc:true,editTick:0,editPos:0,rec:false,
+latency:-35,rate:1,vol:.85,drumVol:.95,musicVol:.6,metroVol:.8,muted:false,c2:true,c3:true,c4:true,velAcc:true,editTick:0,editPos:0,rec:false,
 loop:false,loopBars:2,ghostOrig:false,ab:false,jogSens:1,anchor:'first',commitGrid:1,onsetWin:1200,startTh:14,autoPlay:true};
 let SEL=[],CLIP=null,SELK=new Set(),DROWS=[],dfilter='all',tabPage=0,taps=[],PAD={},CYMN=[46,49,51,52,53,55,57,59];
 const MIDI={acc:null,inp:null,learn:null};
@@ -967,7 +970,7 @@ return null;}
 async function purge(pid){for(const k of await IDB.keys('f'))if(String(k).indexOf(pid+'/')===0)await IDB.del('f',k);
 Array.from(RT.bytes.keys()).filter(k=>k.indexOf(pid+'/')===0).forEach(k=>RT.bytes.delete(k));}
 function save(){clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(STORE,JSON.stringify({songs:S.songs,cur:S.cur,views:S.views,pad:PAD,cym:CYMN,
-disk:{auto:D.auto,audio:D.audio},ui:{snap:ui.snap,zoom:ui.zoom,vol:ui.vol,drumVol:ui.drumVol,musicVol:ui.musicVol,muted:ui.muted,latency:ui.latency,
+disk:{auto:D.auto,audio:D.audio},ui:{snap:ui.snap,zoom:ui.zoom,vol:ui.vol,drumVol:ui.drumVol,musicVol:ui.musicVol,metroVol:ui.metroVol,muted:ui.muted,latency:ui.latency,
 metro:ui.metro,c2:ui.c2,c3:ui.c3,c4:ui.c4,loop:ui.loop,loopBars:ui.loopBars,ghostOrig:ui.ghostOrig,jogSens:ui.jogSens,anchor:ui.anchor,commitGrid:ui.commitGrid}}));}catch(e){}},300);}
 function load(){OLDK.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
 try{const raw=localStorage.getItem(STORE);if(!raw)return;const d=JSON.parse(raw);if(!d||!Array.isArray(d.songs))return;
@@ -1336,7 +1339,7 @@ const c=new C();A.ctx=c;A.mst=c.createGain();A.mst.gain.value=ui.muted?0:ui.vol;
 A.an=c.createAnalyser();A.an.fftSize=128;A.an.smoothingTimeConstant=.72;A.mst.connect(A.an);A.an.connect(c.destination);
 A.mus=c.createGain();A.mus.gain.value=ui.musicVol;A.mus.connect(A.mst);
 A.drm=c.createGain();A.drm.gain.value=ui.drumVol;A.drm.connect(A.mst);
-A.clk=c.createGain();A.clk.gain.value=.45;A.clk.connect(A.mst);
+A.clk=c.createGain();A.clk.gain.value=ui.metroVol;A.clk.connect(A.mst);
 const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.nz=n;return c;}
 function resume(){const c=ensure();if(c&&c.state==='suspended')c.resume();return c;}
 function audioKey(s){if(!s)return '';
@@ -1409,7 +1412,7 @@ return buf;}).catch(e=>{if(RT.gen.get(s.id)===gen)RT.prep.delete(s.id);toast('А
 RT.prep.set(s.id,{key:want,p});return p;}
 function pos(){return A.on&&A.ctx?A.p0+(A.ctx.currentTime-A.t0)*ui.rate:(ui.editPos||0);}
 function buildSc(s){A.sc=notes(s).map(n=>({sec:t2s(s,eff(s,n.t)),l:n.l,c:n.c,v:n.v})).filter(n=>n.sec>=0).sort((a,b)=>a.sec-b.sec);
-A.bt=[];const d=dur(s);let t=0,i=0;while(t<d+2&&i<20000){A.bt.push({sec:t2s(s,t),acc:(t%BT(s))===0});t+=TPQ;i++;}}
+A.bt=[];const d=s2t(s,dur(s))+TPQ*2;let t=0,i=0;while(t<d&&i<20000){const q=tsAt(s,t);A.bt.push({sec:t2s(s,t),acc:(t-q.pos)%q.bl===0});t+=TPQ;i++;}}
 function stopSrc(){if(A.src){try{A.src.stop();}catch(e){}try{A.src.disconnect();}catch(e){}A.src=null;}}
 function play(p){const s=cur();if(!s)return;const c=resume();if(!c)return;
 const buf=validBuf(s);stopSrc();buildSc(s);const pp=clamp(p,0,dur(s));let at=c.currentTime;
@@ -1540,6 +1543,7 @@ if(key==='rate')setRate(parseFloat(v));
 else if(key==='vol'){ui.vol=parseFloat(v);if(A.mst)A.mst.gain.value=ui.muted?0:ui.vol;}
 else if(key==='drumVol'){ui.drumVol=parseFloat(v);if(A.drm)A.drm.gain.value=ui.drumVol;}
 else if(key==='musicVol'){ui.musicVol=parseFloat(v);if(A.mus)A.mus.gain.value=ui.musicVol;}
+else if(key==='metroVol'){ui.metroVol=parseFloat(v);if(A.clk)A.clk.gain.value=ui.metroVol;}
 else if(key==='diff'){ui.diff=v;SEL=[];}
 else if(key==='snap'||key==='zoom'||key==='latency')ui[key]=parseInt(v,10);
 else if(typeof ui[key]==='boolean')ui[key]=!!v;else ui[key]=v;
@@ -1550,7 +1554,7 @@ if(key==='tsNum'||key==='tsDen'){s.ts[0]={tick:0,num:s.tsNum,den:s.tsDen};RT.gp.
 touch(s);renderTop();renderSong();syncCtl();}
 function refreshGuide(s){if(!s||s.audio.kind!=='guide')return;invalAudio(s);clearTimeout(tBpm);tBpm=setTimeout(()=>prepare(s),600);}
 function fmtBind(k,v){if(k==='ui.zoom')return v+' px/beat';if(k==='ui.rate')return (+v).toFixed(2)+'×';
-if(k==='ui.vol'||k==='ui.drumVol'||k==='ui.musicVol')return Math.round(v*100)+'%';if(k==='ui.latency')return (v>0?'+':'')+v+' мс';return v;}
+if(k==='ui.vol'||k==='ui.drumVol'||k==='ui.musicVol'||k==='ui.metroVol')return Math.round(v*100)+'%';if(k==='ui.latency')return (v>0?'+':'')+v+' мс';return v;}
 function syncCtl(){$$('[data-bind]').forEach(el=>{const v=getB(el.dataset.bind);
 if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el)el.value=v;});
 $$('[data-show]').forEach(el=>el.textContent=fmtBind(el.dataset.show,getB(el.dataset.show)));
