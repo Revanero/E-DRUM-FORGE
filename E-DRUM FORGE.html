@@ -996,8 +996,14 @@ function t2s(s,t){const g=segs(s);let q=g[0];for(const x of g){if(x.tick<=t)q=x;
 function s2t(s,sec){const g=segs(s);let q=g[0];for(const x of g){if(x.sec<=sec)q=x;else break;}return q.tick+(sec-q.sec)*q.bpm/60*TPQ;}
 function bpmAt(s,t){const g=segs(s);let q=g[0];for(const x of g)if(x.tick<=t)q=x;return q.bpm;}
 function BT(s){return TPQ*4*(s.tsNum||4)/(s.tsDen||4);}
-function barOf(s,t){return Math.floor(t/BT(s))+1;}
-function beatOf(s,t){const b=BT(s)/(s.tsNum||4);return Math.floor(((t%BT(s))+BT(s))%BT(s)/b)+1;}
+function tsAt(s,t){const ts=s.ts&&s.ts.length?s.ts:[{tick:0,num:s.tsNum||4,den:s.tsDen||4}];
+let no=1,pos=ts[0].tick;
+for(let i=0;i<ts.length;i++){const bl=TPQ*4*(ts[i].num||4)/(ts[i].den||4);const end=i+1<ts.length?ts[i+1].tick:Infinity;
+if(t<end)return{pos,bl,num:ts[i].num||4,den:ts[i].den||4,no};
+no+=Math.max(1,Math.ceil((end-pos)/bl));pos=end;}
+const l=ts[ts.length-1];return{pos,bl:TPQ*4*(l.num||4)/(l.den||4),num:l.num||4,den:l.den||4,no};}
+function barOf(s,t){const q=tsAt(s,t);return q.no+Math.floor(Math.max(0,t-q.pos)/q.bl);}
+function beatOf(s,t){const q=tsAt(s,t);const b=q.bl/q.num;return Math.floor((((t-q.pos)%q.bl)+q.bl)%q.bl/b)+1;}
 function posL(s,t){return 'т.'+barOf(s,t)+' д.'+beatOf(s,t);}
 function snapT(t){const g=ui.snap||1;return Math.round(t/g)*g;}
 function qMus(t){const a=Math.round(t/12)*12,b=Math.round(t/16)*16;return Math.abs(t-a)<=Math.abs(t-b)?a:b;}
@@ -2219,7 +2225,7 @@ function drawHW(dt){if(fit(hw,hwS))wdirty=true;const W=hwS.w,H=hwS.h;if(W<2||H<2
 hx.setTransform(dpr,0,0,dpr,0,0);
 const g=hx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#09061A');g.addColorStop(.6,'#120B22');g.addColorStop(1,'#1C1033');
 hx.fillStyle=g;hx.fillRect(0,0,W,H);
-const G=geo(),ppt=ui.zoom/TPQ,v=vt(),top=v+G.hit/ppt,bot=v-(H-G.hit)/ppt,bt=BT(s);
+const G=geo(),ppt=ui.zoom/TPQ,v=vt(),top=v+G.hit/ppt,bot=v-(H-G.hit)/ppt;
 for(let i=0;i<5;i++){const x=G.px+i*G.lw,lg=hx.createLinearGradient(0,0,0,H);
 lg.addColorStop(0,'rgba(255,255,255,.012)');lg.addColorStop(1,hexA(LANES[i].color,.11));hx.fillStyle=lg;hx.fillRect(x,0,G.lw,H);
 hx.strokeStyle='rgba(180,150,255,.13)';hx.lineWidth=1;hx.beginPath();hx.moveTo(Math.round(x)+.5,0);hx.lineTo(Math.round(x)+.5,H);hx.stroke();}
@@ -2235,12 +2241,18 @@ const fine=[12,16,24,32,48,64,96].filter(x=>x<step&&x*ppt>=3);
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const unit=fine.reduce((a,b)=>gcd(a,b),step);
 const gb=raw(s,bot),gt=raw(s,top);
+const barNo=new Map();{const ts=s.ts&&s.ts.length?s.ts:[{tick:0,num:s.tsNum||4,den:s.tsDen||4}];
+let pos=ts[0].tick,no=1;
+for(let i=0;i<ts.length;i++){const bl=TPQ*4*(ts[i].num||4)/(ts[i].den||4);if(!(bl>0))break;
+const end=i+1<ts.length?ts[i+1].tick:gt+bl;
+for(let t=pos;t<end&&t<=gt+bl;t+=bl){if(t>=gb-bl)barNo.set(Math.round(t),no);no++;}
+pos=end;if(end>gt+bl)break;}}
 for(let t=Math.floor(gb/unit)*unit;t<=gt;t+=unit){const y=Math.round(yOf(mTick(s,t),v,ppt))+.5;if(y<-2||y>H+2)continue;
-const isBar=Math.abs(t%bt)<1,isBeat=Math.abs(t%TPQ)<1;
+const bn=barNo.get(t),isBar=bn!=null,isBeat=Math.abs(t%TPQ)<1;
 const col=isBar?'rgba(255,210,39,.34)':isBeat?'rgba(180,150,255,.22)':Math.abs(t%step)<1?'rgba(180,150,255,.075)':fine.some(x=>Math.abs(t%x)<1)?'rgba(180,150,255,.045)':null;
 if(!col)continue;
 hx.strokeStyle=col;hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();
-if(isBar){hx.fillStyle='rgba(255,210,39,.8)';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(String(Math.round(t/bt)+1),2,y-3);}}}
+if(isBar){hx.fillStyle='rgba(255,210,39,.8)';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(String(bn),2,y-3);}}}
 segs(s).forEach((q,i)=>{if(!i)return;const y=yOf(mTick(s,q.tick),v,ppt);if(y<-12||y>H+12)return;
 hx.strokeStyle='rgba(255,176,32,.7)';hx.setLineDash([3,3]);hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();hx.setLineDash([]);
 hx.fillStyle='#FFB020';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(q.bpm+' BPM',G.px+5*G.lw-58,y-4);});
