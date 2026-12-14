@@ -761,7 +761,8 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
             <ul><li>Строки системы определяются автоматически по одинаковой нарезке тактов — 3, 4, 5, 6, 7 и 8 строк читаются одинаково.</li>
               <li>Ширина такта задаёт сетку: 7 симв. → одна доля, 16 → четверти, 28 → восьмые, 52 → шестнадцатые. Если авто не угадал, поставь сетку вручную.</li>
               <li>Отступ сетки — сколько символов слева до первой позиции (обычно 2).</li>
-              <li>Если строки подписаны (HH, SD, BD…) или номера нестандартные — назначь линию каждой строке вручную.</li></ul>
+              <li>Если строки подписаны (HH, SD, BD…) или номера нестандартные — назначь линию каждой строке вручную.</li>
+              <li>Сетка хайвея многослойная: такты, доли, текущий шаг и тонкие подразделения (1/32, 1/16T, 1/64…) до плотности, читаемой на текущем зуме. Импортированные ноты квантуются к музыкальной сетке (1/64 или 1/64T) и ложатся ровно на линии.</li></ul>
             <table><tr><th>GM</th><th>Инструмент</th><th>Линия Clone Hero</th></tr>
               <tr><td>35, 36</td><td>Бочка</td><td><span class="ldot" style="background:#FF8A1F"></span> Kick (0)</td></tr>
               <tr><td>37, 38, 40</td><td>Малый, обод</td><td><span class="ldot" style="background:#FF3B4E"></span> Red (1)</td></tr>
@@ -998,6 +999,7 @@ function barOf(s,t){return Math.floor(t/BT(s))+1;}
 function beatOf(s,t){const b=BT(s)/(s.tsNum||4);return Math.floor(((t%BT(s))+BT(s))%BT(s)/b)+1;}
 function posL(s,t){return 'т.'+barOf(s,t)+' д.'+beatOf(s,t);}
 function snapT(t){const g=ui.snap||1;return Math.round(t/g)*g;}
+function qMus(t){const a=Math.round(t/12)*12,b=Math.round(t/16)*16;return Math.abs(t-a)<=Math.abs(t-b)?a:b;}
 /* live offset */
 const sy=s=>s&&s.sync?s.sync:{mode:'ms',ms:0,ticks:0,meta:true};
 function offOn(s){if(!s||ui.ab)return false;const y=sy(s);return y.mode==='ms'?Math.abs(y.ms)>1e-4:Math.abs(y.ticks)>1e-4;}
@@ -1106,7 +1108,7 @@ by.forEach(arr=>{let p=arr[0];
 if(arr.length>1){p=pol==='tom'?(arr.filter(h=>!h.cym)[0]||arr[0]):pol==='cym'?(arr.filter(h=>h.cym)[0]||arr[0]):arr[arr.length-1];
 conf.push({tick:arr[0].tick,lane:arr[0].lane,bar:b.no,notes:arr.map(h=>h.midi),pick:p.midi});}
 let v=vel(p.lane,p.cym,p.slot);if(oh==='accent'&&p.midi===46)v=1;if(p.art==='g')v=.35;if(p.art==='>')v=1;
-out.push({t:p.tick,l:p.lane,c:p.cym,v});});});
+out.push({t:qMus(p.tick),l:p.lane,c:p.cym,v});});});
 return{notes:dedupe(out),conflicts:conf};}
 
 /* ============ MIDI-файл (Guitar Pro → Export → MIDI) ============ */
@@ -1178,7 +1180,7 @@ by.forEach(arr=>{let p=arr[0];
 if(arr.length>1){p=pol==='tom'?(arr.filter(h=>!h.cym)[0]||arr[0]):pol==='cym'?(arr.filter(h=>h.cym)[0]||arr[0]):arr[arr.length-1];
 conf.push({tick:arr[0].tick,lane:arr[0].lane,notes:arr.map(h=>h.midi),pick:p.midi});}
 let v=p.v;if(oh==='accent'&&arr.some(h=>h.midi===46))v=1;
-out.push({t:p.tick,l:p.lane,c:p.cym,v});});
+out.push({t:qMus(p.tick),l:p.lane,c:p.cym,v});});
 return{notes:dedupe(out),conflicts:conf};}
 function applyMidi(s,m,res){s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');
 s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');
@@ -2151,10 +2153,10 @@ if(lane<0)return;trigger(lane,lane>=2&&(CYMN.indexOf(n)>=0||ui['c'+lane]),ui.vel
 function flashPad(l){flash[l]=1;const e=$('.pad[data-lane="'+l+'"]');if(e){e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),110);}}
 function trigger(l,cy,v){resume();flashPad(l);drum(l,cy,v);const s=cur(),now=performance.now();
 if(!s){spawn(l);return;}
-if(ui.rec&&A.on){let et=s2t(s,Math.max(0,pos()+ui.latency/1000));if(ui.quantRec)et=snapT(et);
+if(ui.rec&&A.on){let et=s2t(s,Math.max(0,pos()+ui.latency/1000));et=ui.quantRec?snapT(raw(s,et)):raw(s,et);
 if(now-lastRec>400){pushH();lastRec=now;}
-addN(s,ui.diff,{t:Math.max(0,Math.round(raw(s,et))),l,c:cy?1:0,v:ui.velAcc?clamp(v,.3,1):.9},false);spawn(l);resched();}
-else if(!A.on&&ui.tool!=='erase'){pushH();addN(s,ui.diff,{t:Math.max(0,Math.round(raw(s,snapT(ui.editTick)))),l,c:cy?1:0,v:.9},false);spawn(l);resched();}
+addN(s,ui.diff,{t:Math.max(0,Math.round(et)),l,c:cy?1:0,v:ui.velAcc?clamp(v,.3,1):.9},false);spawn(l);resched();}
+else if(!A.on&&ui.tool!=='erase'){pushH();addN(s,ui.diff,{t:Math.max(0,Math.round(snapT(raw(s,ui.editTick)))),l,c:cy?1:0,v:.9},false);spawn(l);resched();}
 else spawn(l);}
 function spawn(l){const w=hwS.w,h=hwS.h;if(!w)return;const px=16,lw=(w-px*2)/5,x=px+l*lw+lw/2,y=h-46;
 for(let i=0;i<10;i++)parts.push({x,y,vx:(Math.random()-.5)*150,vy:-Math.random()*190-40,life:1,c:LANES[l].color});
@@ -2229,12 +2231,17 @@ hx.fillStyle=og;hx.fillRect(G.px,a,5*G.lw,b-a);hx.strokeStyle='rgba(255,45,149,.
 hx.moveTo(G.px,y1);hx.lineTo(G.px+5*G.lw,y1);hx.moveTo(G.px,y0);hx.lineTo(G.px+5*G.lw,y0);hx.stroke();hx.setLineDash([]);
 if(y1>-10&&y1<H){hx.fillStyle='#FF2D95';hx.font='600 9.5px Inter, sans-serif';hx.fillText('OVERDRIVE',G.px+6,y1-4);}});
 if(ui.grid){let step=ui.snap;if(ui.zoom<52)step=Math.max(step,TPQ);else if(ui.zoom<90)step=Math.max(step,TPQ/2);step=Math.max(12,step);
-for(let t=Math.floor(bot/step)*step;t<=top;t+=step){const y=Math.round(yOf(t,v,ppt))+.5;if(y<-2||y>H+2)continue;
+const fine=[12,16,24,32,48,64,96].filter(x=>x<step&&x*ppt>=3);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const unit=fine.reduce((a,b)=>gcd(a,b),step);
+const gb=raw(s,bot),gt=raw(s,top);
+for(let t=Math.floor(gb/unit)*unit;t<=gt;t+=unit){const y=Math.round(yOf(mTick(s,t),v,ppt))+.5;if(y<-2||y>H+2)continue;
 const isBar=Math.abs(t%bt)<1,isBeat=Math.abs(t%TPQ)<1;
-hx.strokeStyle=isBar?'rgba(255,210,39,.34)':isBeat?'rgba(180,150,255,.22)':'rgba(180,150,255,.075)';
-hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();
+const col=isBar?'rgba(255,210,39,.34)':isBeat?'rgba(180,150,255,.22)':Math.abs(t%step)<1?'rgba(180,150,255,.075)':fine.some(x=>Math.abs(t%x)<1)?'rgba(180,150,255,.045)':null;
+if(!col)continue;
+hx.strokeStyle=col;hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();
 if(isBar){hx.fillStyle='rgba(255,210,39,.8)';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(String(Math.round(t/bt)+1),2,y-3);}}}
-segs(s).forEach((q,i)=>{if(!i)return;const y=yOf(q.tick,v,ppt);if(y<-12||y>H+12)return;
+segs(s).forEach((q,i)=>{if(!i)return;const y=yOf(mTick(s,q.tick),v,ppt);if(y<-12||y>H+12)return;
 hx.strokeStyle='rgba(255,176,32,.7)';hx.setLineDash([3,3]);hx.beginPath();hx.moveTo(G.px,y);hx.lineTo(G.px+5*G.lw,y);hx.stroke();hx.setLineDash([]);
 hx.fillStyle='#FFB020';hx.font='600 10px JetBrains Mono, monospace';hx.fillText(q.bpm+' BPM',G.px+5*G.lw-58,y-4);});
 (s.sections||[]).forEach(e=>{const y=yOf(mTick(s,e.tick),v,ppt);if(y<-14||y>H+14)return;
@@ -2284,9 +2291,9 @@ for(let i=lb(a,rt-rw);i<a.length&&a[i].t<=rt+rw;i++)if(a[i].l===l){const d=Math.
 return best;}
 hw.addEventListener('pointermove',e=>{const s=cur();if(!s)return;const r=hw.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
 if(dg&&dg.all){setMs(s,dg.off+(pTick(y)-dg.start)/TPQ*60000/bpmAt(s,anchor(s)),true);return;}
-if(dg){dg.note.t=Math.max(0,Math.round(raw(s,snapT(dg.orig+(pTick(y)-dg.start)))));sortN(notes(s));wdirty=true;return;}
+if(dg){dg.note.t=Math.max(0,Math.round(snapT(raw(s,dg.orig+(pTick(y)-dg.start)))));sortN(notes(s));wdirty=true;return;}
 if(mq){mq.x1=x;mq.y1=y;return;}
-hov=(ui.tool==='pen'&&!noteAt(x,y))?{l:pLane(x),t:Math.max(0,snapT(pTick(y)))}:null;});
+hov=(ui.tool==='pen'&&!noteAt(x,y))?{l:pLane(x),t:Math.max(0,eff(s,snapT(raw(s,pTick(y)))))}:null;});
 hw.addEventListener('pointerleave',()=>{hov=null;});
 hw.addEventListener('pointerdown',e=>{const s=cur();if(!s)return;e.preventDefault();hw.setPointerCapture(e.pointerId);
 const r=hw.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,l=pLane(x),t=pTick(y),n=noteAt(x,y);
@@ -2296,7 +2303,7 @@ if(e.altKey&&n){pushH();const a=notes(s),i=a.indexOf(n);if(i>=0)a.splice(i,1);in
 if(n){if(e.shiftKey){const k=SEL.indexOf(n);if(k>=0)SEL.splice(k,1);else SEL.push(n);}else if(SEL.indexOf(n)<0)SEL=[n];
 pushH();dg={note:n,orig:eff(s,n.t),start:t};syncCtl();return;}
 if(ui.tool==='select'){mq={x0:x,y0:y,x1:x,y1:y};if(!e.shiftKey)SEL=[];syncCtl();return;}
-const tt=Math.max(0,Math.round(raw(s,snapT(t)))),cy=l>=2&&(e.shiftKey?!ui['c'+l]:ui['c'+l]);
+const tt=Math.max(0,Math.round(snapT(raw(s,t)))),cy=l>=2&&(e.shiftKey?!ui['c'+l]:ui['c'+l]);
 pushH();addN(s,ui.diff,{t:tt,l,c:cy?1:0,v:.9},false);resume();drum(l,cy,.9);flashPad(l);spawn(l);resched();});
 hw.addEventListener('pointerup',e=>{if(dg){const all=dg.all;dg=null;if(all)afterOff(cur());else inval(cur());resched();}
 if(mq){const s=cur(),a=notes(s),t0=pTick(Math.max(mq.y0,mq.y1)),t1=pTick(Math.min(mq.y0,mq.y1)),
@@ -2418,7 +2425,7 @@ refreshGuide(s);touch(s);resched();$('#tapInfo').textContent=s.bpm+' BPM';render
 else $('#tapInfo').textContent='ещё '+Math.max(0,4-taps.length);resume();click(true);};
 $('#btnFlat').onclick=()=>{const s=cur();if(!s)return;pushH();s.tempo=[{tick:0,bpm:s.bpm}];refreshGuide(s);inval(s);renderAll();resched();};
 $('#btnAddTempo').onclick=()=>{const s=cur();if(!s)return;pushH();
-s.tempo.push({tick:Math.max(192,Math.round(snapT(A.on?s2t(s,pos()):ui.editTick))),bpm:s.bpm});
+s.tempo.push({tick:Math.max(192,Math.round(snapT(raw(s,A.on?s2t(s,pos()):ui.editTick)))),bpm:s.bpm});
 s.tempo.sort((a,b)=>a.tick-b.tick);refreshGuide(s);inval(s);renderSong();resched();};
 $('#btnAddSect').onclick=()=>{const s=cur();if(!s)return;pushH();
 s.sections.push({tick:Math.floor((A.on?s2t(s,pos()):ui.editTick)/BT(s))*BT(s),name:'Section '+(s.sections.length+1)});touch(s);renderSong();};
@@ -2427,7 +2434,7 @@ $('#btnAddOd').onclick=()=>{const s=cur();if(!s)return;pushH();
 const t=Math.floor((A.on?s2t(s,pos()):ui.editTick)/BT(s))*BT(s);
 s.od=(s.od||[]).concat([{tick:t,len:Math.max(192,parseInt($('#odLen').value,10)||BAR)}]);touch(s);renderSong();};
 $('#btnQuant').onclick=()=>{if(!SEL.length)return toast('Нечего квантовать','warn');const s=cur();pushH();
-SEL.forEach(n=>n.t=Math.max(0,Math.round(raw(s,snapT(eff(s,n.t))))));sortN(notes(s));inval(s);resched();toast('Квантовано: '+SEL.length,'ok');};
+SEL.forEach(n=>n.t=Math.max(0,Math.round(snapT(n.t))));sortN(notes(s));inval(s);resched();toast('Квантовано: '+SEL.length,'ok');};
 $('#btnSelAll').onclick=()=>{if(!hasP())return;SEL=notes(cur()).slice();syncCtl();};
 $('#btnClear').onclick=()=>{const s=cur();if(!s)return;const d=ui.diff,c=s.notes[d].length;if(!c)return toast('Партия пуста','warn');
 pushH();const bk=s.notes[d].slice();s.notes[d]=[];SEL=[];inval(s);renderAll();resched();
@@ -2663,7 +2670,7 @@ if(!hasP())return;
 if(k==='a'){e.preventDefault();SEL=notes(cur()).slice();syncCtl();return;}
 if(k==='c'){e.preventDefault();if(SEL.length){const s=cur(),mn=Math.min.apply(null,SEL.map(n=>eff(s,n.t)));
 CLIP=SEL.map(n=>({t:eff(s,n.t)-mn,l:n.l,c:n.c,v:n.v}));toast('Скопировано: '+CLIP.length,'ok');}return;}
-if(k==='v'){e.preventDefault();if(!CLIP)return toast('Буфер пуст','warn');pushH();const s=cur(),base=snapT(A.on?s2t(s,pos()):ui.editTick);
+if(k==='v'){e.preventDefault();if(!CLIP)return toast('Буфер пуст','warn');pushH();const s=cur(),base=eff(s,snapT(raw(s,A.on?s2t(s,pos()):ui.editTick)));
 CLIP.forEach(n=>addN(s,ui.diff,{t:Math.max(0,Math.round(raw(s,base+n.t))),l:n.l,c:n.c,v:n.v},false));inval(s);resched();toast('Вставлено: '+CLIP.length,'ok');return;}
 return;}
 if(e.code==='Space'){e.preventDefault();$('#btnPlay').click();return;}
