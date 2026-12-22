@@ -677,7 +677,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
               <button class="btn" id="btnTreeOne">🗂 ZIP структуры</button><button class="btn" id="btnDlcOne">📦 Собрать DLC</button>
               <button class="btn" id="btnInspect">🔍 Прочитать с диска</button><button class="btn" id="btnRenameFolder">✎ Имя папки</button></div>
             <div class="tree" id="folderTree"></div>
-            <small class="muted" style="font-size:10.5px">Экспорт всегда печатает уже сдвинутые ноты — живой сдвиг запекается в файл.</small>
+            <small class="muted" style="font-size:10.5px">Имя папки — «Артист - Название» и обновляется при каждой записи. Экспорт всегда печатает уже сдвинутые ноты — живой сдвиг запекается в файл.</small>
           </div></div>
         <div class="grid2">
           <div class="card"><div class="ch"><span class="dot" style="background:var(--yel);box-shadow:0 0 10px var(--yel)"></span><h3>Изначальные материалы</h3><span class="sp" id="srcCount">0</span></div>
@@ -718,7 +718,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
               <div class="step"><div class="n">1</div><div><b>Загрузите трек и нажмите ▶</b><p>Играет ваш файл, поверх — синтезированный кит по нотам чарта.</p></div></div>
               <div class="step"><div class="n">2</div><div><b>Включите петлю ⟲</b><p>Она крутит 2 такта вокруг первого удара, чтобы вход повторялся сам собой.</p></div></div>
               <div class="step"><div class="n">3</div><div><b>Тяните ползунок или джог</b><p>Ноты едут по хайвею, звук кита смещается относительно трека. Слышно, кто раньше.</p></div></div>
-              <div class="step"><div class="n">4</div><div><b>Доводи кнопками ±1 мс</b><p>Или клавишами <span class="kbd">,</span> и <span class="kbd">.</span> (с Shift — по 10 мс). Призрак 👻 показывает исходные места.</p></div></div>
+              <div class="step"><div class="n">4</div><div><b>Доводите кнопками ±1 мс</b><p>Или клавишами <span class="kbd">,</span> и <span class="kbd">.</span> (с Shift — по 10 мс). Призрак 👻 показывает исходные места.</p></div></div>
               <div class="step"><div class="n">5</div><div><b>Нажмите «Применить»</b><p>Сдвиг запекается в ноты всех сложностей, секции и Overdrive.</p></div></div>
             </div>
             <h4 style="margin-top:12px">Два режима</h4>
@@ -759,7 +759,8 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
 │  │  └─ <span class="f2">album.png</span>
 │  └─ <span class="f2">project.json</span>
 └─ <span class="d">другой проект/</span> …</div>
-            <p style="margin-top:9px">Подключите каталог с этим HTML. Если браузер не даёт доступ — «ZIP структуры» отдаёт то же дерево архивом; либо откройте через <code>python -m http.server</code>.</p>
+            <p style="margin-top:9px">Имя папки — «Артист - Название»: при каждой записи папка переименовывается автоматически под текущие артиста и название.</p>
+            <p>Подключите каталог с этим HTML. Если браузер не даёт доступ — «ZIP структуры» отдаёт то же дерево архивом; либо откройте через <code>python -m http.server</code>.</p>
             <table><tr><th>Носитель</th><th>Содержимое</th></tr>
               <tr><td>Папка на диске</td><td>Материалы, готовые файлы, project.json.</td></tr>
               <tr><td>localStorage</td><td>Проекты, ноты, сдвиг (ключ <code>edrumforge.v4</code>).</td></tr>
@@ -1393,7 +1394,30 @@ if(p==='granted'){D.root=D.pend;D.pend=null;renderStorage();renderFolder();toast
 catch(e){toast('Не удалось восстановить доступ','warn');}}
 async function wf(dir,name,data){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();
 await w.write(data instanceof Blob?data:new Blob([data]));await w.close();}
+const FW={};
+async function dirHas(root,name){try{await root.getDirectoryHandle(name);return true;}catch(e){return false;}}
+async function copyDir(src,dst){for await(const [name,h] of src.entries()){
+if(h.kind==='file'){const f=await h.getFile();await wf(dst,name,await f.arrayBuffer());}
+else await copyDir(h,await dst.getDirectoryHandle(name,{create:true}));}}
+async function syncFolder(s){const want=folderName(s);if(want===s.folder){delete FW[s.id];return null;}
+const old=s.folder;
+if(!D.root){s.folder=want;return null;}
+let oldH=null;try{oldH=await D.root.getDirectoryHandle(old);}catch(e){}
+if(!oldH){s.folder=want;delete FW[s.id];return null;}
+if(await dirHas(D.root,want)){if(FW[s.id]!==want){FW[s.id]=want;toast('Папка «'+want+'» уже существует — проект остаётся в «'+old+'»','warn');}return false;}
+let made=false;
+try{
+if(typeof oldH.move==='function'){try{await oldH.move(want);s.folder=want;delete FW[s.id];return true;}catch(e){}}
+const dst=await D.root.getDirectoryHandle(want,{create:true});made=true;
+await copyDir(oldH,dst);
+await D.root.removeEntry(old,{recursive:true});
+s.folder=want;delete FW[s.id];return true;
+}catch(e){
+if(made){try{await D.root.removeEntry(want,{recursive:true});}catch(_){}}
+if(FW[s.id]!==want){FW[s.id]=want;toast('Не удалось переименовать папку в «'+want+'»: '+(e.message||e.name),'warn');}
+return false;}}
 async function writeProject(s,withAudio){if(!D.root||!s)return false;const enc=new TextEncoder();
+await syncFolder(s);
 const d=await D.root.getDirectoryHandle(s.folder,{create:true}),src=await d.getDirectoryHandle('изначальные материалы',{create:true}),
 out=await d.getDirectoryHandle('готовый проект',{create:true});
 await wf(d,'project.json',enc.encode(JSON.stringify(s,null,2)));let n=0;
@@ -1827,9 +1851,12 @@ c.id=uid();c.name=s.name+' (копия)';c.folder=folderName(c);c.created=Date.n
 (async()=>{for(const f of (s.sources||[])){const b=await getFile(s,f.name);if(b)await putFile(c.id,f.name,b.slice(0));}
 S.songs.unshift(c);selectSong(c.id);toast('Проект продублирован','ok');if(D.root)writeAll(false);})();}
 async function renameFolder(){const s=cur();if(!s)return;const nf=folderName(s);
-if(nf===s.folder)return toast('Имя папки уже актуально','ok');const old=s.folder;s.folder=nf;
-if(D.root){try{await writeProject(s,true);await D.root.removeEntry(old,{recursive:true});toast('Папка переименована: '+nf,'ok');}
-catch(e){toast('Имя обновлено в проекте; старая папка осталась','warn');}}else toast('Имя папки обновлено: '+nf,'ok');
+if(nf===s.folder)return toast('Имя папки уже актуально','ok');
+if(!D.root){s.folder=nf;touch(s);renderAll();toast('Имя папки обновлено: '+nf,'ok');return;}
+const r=await syncFolder(s);
+if(r===false){touch(s);renderAll();return;}
+try{await writeProject(s,true);toast('Папка переименована: '+s.folder,'ok');}
+catch(e){toast('Ошибка записи: '+(e.message||e.name),'bad');}
 touch(s);renderAll();}
 function askDelete(ids){const list=S.songs.filter(s=>ids.indexOf(s.id)>=0);if(!list.length)return;const many=list.length>1;
 modal(many?'Удалить проекты ('+list.length+')':'Удалить проект',
