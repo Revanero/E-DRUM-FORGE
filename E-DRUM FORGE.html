@@ -129,7 +129,7 @@ textarea{font-family:var(--mo);font-size:11.5px;line-height:1.6;resize:vertical}
 .btn.dg:hover{background:rgba(255,59,92,.16);color:#fff}
 .btn.on{color:#150C22;border-color:transparent;background:linear-gradient(120deg,var(--yel),var(--kick))}
 .btn.w{width:100%}.btn.sm{padding:5px 8px;font-size:10.5px;border-radius:7px}.btn.xs{padding:3px 6px;font-size:10px;border-radius:6px}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.ib:disabled{opacity:.35;cursor:not-allowed}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;outline:none}
 input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:4px;background:linear-gradient(90deg,var(--vi),var(--mg))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;margin-top:-5px;background:#fff;border:2px solid var(--mg);box-shadow:0 0 10px rgba(255,45,149,.6);cursor:pointer}
@@ -390,6 +390,8 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
     <button class="ib" id="btnStop" title="Стоп">■</button>
     <button class="ib" id="btnLoop" title="Петля вокруг первого удара (L)">⟲</button>
     <button class="rb" id="btnRec" title="Запись с пэдов / MIDI (R)">●</button>
+    <button class="ib" id="btnUndoTop" title="Отменить (Ctrl+Z)" disabled>↶</button>
+    <button class="ib" id="btnRedoTop" title="Вернуть (Ctrl+Shift+Z / Ctrl+Y)" disabled>↷</button>
     <div class="tc"><span id="tPos">0:00.000</span><span class="sp">/</span><span id="tDur">0:00</span></div>
     <div class="bc" id="tBar">такт 1 · 1</div>
   </div>
@@ -1010,7 +1012,10 @@ function reduce(src,lv){return dedupe(src.filter(n=>{const q=((n.t%TPQ)+TPQ)%TPQ
 if(lv==='Hard')return n.l===0?e===0:q%96===0;if(lv==='Medium')return q===0;
 if(lv==='Easy'){if(n.l===0)return b===0||b===TPQ*2;if(n.l===1)return b===TPQ||b===TPQ*3;return n.l===4&&n.c===1&&n.t%(BAR*4)===0;}return true;})
 .map(n=>({t:n.t,l:n.l,c:lv==='Easy'?0:n.c,v:n.v})));}
-function pushH(){const s=cur();if(!s)return;H.u.push(JSON.stringify(s));if(H.u.length>60)H.u.shift();H.r.length=0;}
+function syncHist(){const u=H.u.length>0,r=H.r.length>0;
+const set=(id,on)=>{const b=$(id);if(b)b.disabled=!on;};
+set('#btnUndo',u);set('#btnUndoTop',u);set('#btnRedo',r);set('#btnRedoTop',r);}
+function pushH(){const s=cur();if(!s)return;H.u.push(JSON.stringify(s));if(H.u.length>60)H.u.shift();H.r.length=0;syncHist();}
 function snapApply(j){const d=JSON.parse(j),i=S.songs.findIndex(x=>x.id===d.id);if(i<0)return;S.songs[i]=d;SEL=[];
 RT.dens.delete(d.id);invalAudio(d);renderAll();save();queueDisk();resched();}
 function undo(){if(!H.u.length)return toast('Нечего отменять','warn');H.r.push(JSON.stringify(cur()));snapApply(H.u.pop());toast('Отменено','ok');}
@@ -1798,7 +1803,7 @@ rows.map(r=>'<div><span>└ '+esc(r[0])+'</span><span>'+(r[1]?fmtB(r[1]):'ген
 function doReduce(h,m,e){const s=cur();if(!s)return;if(!s.notes.Expert.length)return toast('Сначала заполни Expert','warn');
 pushH();const ex=baked(s,'Expert');if(h)s.notes.Hard=reduce(ex,'Hard');if(m)s.notes.Medium=reduce(ex,'Medium');if(e)s.notes.Easy=reduce(ex,'Easy');
 inval(s);renderAll();resched();toast('Упрощённые партии построены','ok');}
-function renderAll(){renderShell();renderLib();renderTop();renderStats();renderStorage();syncCtl();renderPads();renderPadMap();
+function renderAll(){renderShell();renderLib();renderTop();renderStats();renderStorage();syncCtl();syncHist();renderPads();renderPadMap();
 if(hasP()){renderSong();renderTxt();renderCheck();renderHW();if(ui.tab==='diff')renderDiff();
 if(ui.tab==='folder')renderFolder();if(ui.tab==='sync')renderSync();}wdirty=true;}
 
@@ -2253,7 +2258,7 @@ const b=$('#btnSound');b.classList.toggle('on',!ui.muted);b.classList.toggle('of
 b.innerHTML=(ui.muted?'🔇':'🔊')+'<span>'+(ui.muted?'Звук выкл':'Звук вкл')+'</span>';save();};
 $('#btnFollow').onclick=()=>{const s=cur();if(!s)return;ui.editPos=pos();ui.editTick=s2t(s,ui.editPos);};
 $('#btnFirst').onclick=()=>{const s=cur();if(!s)return;const f=firstSec(s);if(f==null)return toast('Партия пуста','warn');seek(Math.max(0,f-.6));goTab('hw');};
-$('#btnUndo').onclick=undo;$('#btnRedo').onclick=redo;
+$('#btnUndo').onclick=undo;$('#btnRedo').onclick=redo;$('#btnUndoTop').onclick=undo;$('#btnRedoTop').onclick=redo;
 $('#btnPreview').onclick=async()=>{const s=cur();if(!s)return;if(!validBuf(s))await prepare(s);resume();play(s.prevStart/1000);
 setTimeout(()=>{if(A.on&&pos()>=s.prevEnd/1000)pause();},Math.max(500,s.prevEnd-s.prevStart));};
 $('#btnPrevFrom').onclick=()=>{const s=cur();if(!s)return;pushH();s.prevStart=Math.round(pos()*1000);touch(s);renderSong();syncCtl();};
