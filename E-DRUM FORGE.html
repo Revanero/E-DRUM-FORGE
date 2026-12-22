@@ -403,7 +403,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
     <div class="menu" id="expMenu">
       <button data-exp="zip"><span>📦</span><span>Собрать DLC (.zip)<small>плоская папка для Clone Hero/Songs</small></span></button>
       <button data-exp="tree"><span>🗂</span><span>Скачать структуру папок<small>изначальные материалы + готовый проект</small></span></button>
-      <button data-exp="disk"><span>💾</span><span>Записать проект на диск<small>в папку рядом с этим HTML</small></span></button>
+      <button data-exp="disk"><span>💾</span><span>Записать все проекты на диск<small>в папки рядом с этим HTML</small></span></button>
       <hr>
       <button data-exp="chart"><span>🥁</span><span>notes.chart<small>со сдвигом, тарелки 66/67/68</small></span></button>
       <button data-exp="ini"><span>⚙️</span><span>song.ini<small>метаданные для сетлиста</small></span></button>
@@ -444,7 +444,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
         <button class="btn w nn" id="btnReconnect">🔓 Восстановить доступ</button>
         <label class="sw"><input type="checkbox" id="autoDisk" checked><i></i>Автосохранение на диск</label>
         <label class="sw"><input type="checkbox" id="autoAudio"><i></i>Писать аудио при автосейве</label>
-        <div class="row"><button class="btn sm" id="btnWriteAll" style="flex:1">💾 Записать все</button><button class="btn sm" id="btnTreeZip" style="flex:1">🗂 ZIP</button></div>
+        <div class="row"><button class="btn sm" id="btnWriteAll" style="flex:1">💾 Записать все проекты</button><button class="btn sm" id="btnTreeZip" style="flex:1">🗂 ZIP</button></div>
         <div class="sv" style="width:100%;height:1px"></div>
         <div class="row" style="justify-content:space-between"><span class="lbl">Проектов</span><output id="stCount">0</output></div>
         <div class="row" style="justify-content:space-between"><span class="lbl">Браузер</span><span class="chip" id="stBrowser">—</span></div>
@@ -673,7 +673,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
           <div class="cb">
             <div class="g2"><div class="f"><span class="lbl">Расположение HTML</span><span class="mono" id="htmlPath2" style="font-size:10.5px;color:var(--mu);word-break:break-all">—</span></div>
               <div class="f"><span class="lbl">Корневая папка</span><span class="mono" id="rootName2" style="font-size:11px;color:var(--yel)">не выбрана</span></div></div>
-            <div class="row wrap"><button class="btn acc" id="btnPick2">📁 Выбрать папку</button><button class="btn ok" id="btnWriteOne">💾 Записать проект</button>
+            <div class="row wrap"><button class="btn acc" id="btnPick2">📁 Выбрать папку</button><button class="btn ok" id="btnWriteCur">💾 Записать текущий проект</button><button class="btn" id="btnWriteOne">💾 Записать все проекты</button>
               <button class="btn" id="btnTreeOne">🗂 ZIP структуры</button><button class="btn" id="btnDlcOne">📦 Собрать DLC</button>
               <button class="btn" id="btnInspect">🔍 Прочитать с диска</button><button class="btn" id="btnRenameFolder">✎ Имя папки</button></div>
             <div class="tree" id="folderTree"></div>
@@ -759,7 +759,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
 │  │  └─ <span class="f2">album.png</span>
 │  └─ <span class="f2">project.json</span>
 └─ <span class="d">другой проект/</span> …</div>
-            <p style="margin-top:9px">Имя папки — «Артист - Название»: при каждой записи папка переименовывается автоматически под текущие артиста и название.</p>
+            <p style="margin-top:9px">Имя папки — «Артист - Название»: при каждой записи папка переименовывается автоматически под текущие артиста и название. «Записать текущий проект» пишет только открытый проект, «Записать все проекты» — все.</p>
             <p>Подключите каталог с этим HTML. Если браузер не даёт доступ — «ZIP структуры» отдаёт то же дерево архивом; либо откройте через <code>python -m http.server</code>.</p>
             <table><tr><th>Носитель</th><th>Содержимое</th></tr>
               <tr><td>Папка на диске</td><td>Материалы, готовые файлы, project.json.</td></tr>
@@ -1429,12 +1429,17 @@ if(withAudio){if(s.audio.kind==='file'&&s.audio.name){const b=await getFile(s,s.
 if(b)await wf(out,'song.'+(s.audio.ext||'mp3'),b);else await wf(out,'АУДИО-НУЖНО-ДОБАВИТЬ.txt',enc.encode('Файл '+s.audio.name+' не был в памяти. Положите его сюда как song.'+(s.audio.ext||'mp3')+'.\r\n'));}
 else{let b=validBuf(s);if(!b)b=await prepare(s);if(b)await wf(out,'song.wav',wav(b));}}
 s.disk={at:Date.now(),files:n};return true;}
-async function writeAll(silent){if(!D.root){if(!silent)toast('Папка не подключена','warn');return;}
-if(D.busy){D.q=true;return;}D.busy=true;renderStorage();let ok=0,err=null;
-try{for(const s of S.songs){await writeProject(s,D.audio||!silent);ok++;}}catch(e){err=e;}
+async function writeAll(silent,only){if(!D.root){if(!silent)toast('Папка не подключена','warn');return;}
+if(D.busy){D.q=true;return;}D.busy=true;renderStorage();let ok=0,err=null;const list=only&&only.length?only:S.songs;
+try{for(const s of list){await writeProject(s,D.audio||!silent);ok++;}}catch(e){err=e;}
 D.busy=false;renderStorage();renderFolder();save();
-if(err)toast('Ошибка записи: '+(err.message||err.name),'bad');else if(!silent)toast('Записано проектов: '+ok,'ok');
+if(err)toast('Ошибка записи: '+(err.message||err.name),'bad');else if(!silent)toast(list.length===1?'Записан проект: '+list[0].folder:'Записано проектов: '+ok,'ok');
 if(D.q){D.q=false;queueDisk();}}
+async function writeReady(s){if(!D.root||!s)return false;
+await syncFolder(s);
+const d=await D.root.getDirectoryHandle(s.folder,{create:true}),out=await d.getDirectoryHandle('готовый проект',{create:true});
+const files=await dlcFiles(s);for(const f of files)await wf(out,f.name.split('/').slice(1).join('/'),f.data);
+s.disk={at:Date.now(),files:(s.disk&&s.disk.files)||0};return true;}
 function queueDisk(){if(!D.root||!D.auto)return;clearTimeout(tDisk);tDisk=setTimeout(()=>writeAll(true),1600);}
 async function inspect(s){if(!D.root||!s)return null;try{const d=await D.root.getDirectoryHandle(s.folder),out=[];
 for await(const [name,h] of d.entries()){if(h.kind==='directory'){const kids=[];
@@ -2415,8 +2420,14 @@ $('#btnReconnect').onclick=reconnect;
 $('#autoDisk').onchange=e=>{D.auto=e.target.checked;save();renderStorage();if(D.auto)queueDisk();};
 $('#autoAudio').onchange=e=>{D.audio=e.target.checked;save();};
 $('#btnWriteAll').onclick=()=>{if(!D.root)return pickRoot();writeAll(false);};
+$('#btnWriteCur').onclick=()=>{if(!D.root)return pickRoot();const s=cur();if(!s)return toast('Нет проекта','warn');writeAll(false,[s]);};
 $('#btnWriteOne').onclick=()=>{if(!D.root)return pickRoot();writeAll(false);};
-$('#btnWriteOne2').onclick=()=>{if(!D.root)return pickRoot();writeAll(false);};
+$('#btnWriteOne2').onclick=async()=>{if(!D.root)return pickRoot();const s=cur();if(!s)return toast('Нет проекта','warn');
+if(D.busy){D.q=true;return;}D.busy=true;renderStorage();let err=null;
+try{await writeReady(s);}catch(e){err=e;}
+D.busy=false;renderStorage();renderFolder();save();
+if(err)toast('Ошибка записи: '+(err.message||err.name),'bad');else toast('Готовый проект записан: '+s.folder,'ok');
+if(D.q){D.q=false;queueDisk();}};
 $('#btnTreeZip').onclick=()=>treeZip(S.songs);$('#btnTreeOne').onclick=()=>{const s=cur();if(s)treeZip([s]);};
 $('#btnDlcOne').onclick=()=>{const s=cur();if(s)exportZip([s]);};
 $('#btnRenameFolder').onclick=renameFolder;
