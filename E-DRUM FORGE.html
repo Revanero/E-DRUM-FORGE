@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>E-DRUM FORGE · Clone Hero DLC Studio</title>
+<title>E-DRUM FORGE · Custom DLC Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -381,7 +381,7 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
       <path d="M20 2 35.6 11v18L20 38 4.4 29V11z" fill="none" stroke="url(#g1)" stroke-width="2.2"/>
       <circle cx="20" cy="20" r="7.4" fill="none" stroke="#FF8A1F" stroke-width="2"/><circle cx="20" cy="20" r="2.6" fill="#FFD227"/>
       <path d="M20 6.5v4M20 29.5v4M8.6 13.2l3.4 2M28 24.8l3.4 2M8.6 26.8l3.4-2M28 15.2l3.4-2" stroke="#2FE07A" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <div class="bt"><b>E-DRUM FORGE</b><span>Clone Hero · custom DLC</span></div>
+    <div class="bt"><b>E-DRUM FORGE</b><span>Custom DLC</span></div>
   </div>
   <div class="np" id="npBox" title="Карточка проекта"><b id="npTitle">Проектов нет</b><small id="npSub">создайте или импортируйте</small></div>
   <div class="tr">
@@ -1223,7 +1223,7 @@ x.font='500 '+Math.round(size*.045)+'px Inter, Arial, sans-serif';x.fillStyle='#
 return new Promise(r=>{try{c.toBlob(b=>{b?b.arrayBuffer().then(ab=>r(new Uint8Array(ab))):r(null);},'image/png');}catch(e){r(null);}});}
 async function coverBytes(s){if(s.cover){const b=await getFile(s,s.cover);if(b)return b;}return await coverPNG(s);}
 function ini2(s){return (String(s.name||'?').trim()[0]||'?').toUpperCase()+(String(s.artist||'').trim()[0]||'').toUpperCase();}
-function readme(s){const ms=offMs(s);return['E-DRUM FORGE · Clone Hero custom DLC','====================================','',
+function readme(s){const ms=offMs(s);return['E-DRUM FORGE · Custom DLC','====================================','',
 'Песня: '+s.name,'Артист: '+s.artist,'BPM: '+segs(s).map(t=>t.bpm).join(' → '),'Размер: '+s.tsNum+'/'+s.tsDen,'Чартер: '+s.charter,
 'Нот: '+DIFFS.map(d=>d+'='+baked(s,d).length).join(', '),'Pro-drums: '+(s.proDrums?'да':'нет'),'Overdrive: '+(s.od||[]).length,
 'Сдвиг на момент экспорта: '+sgn(ms,1)+' мс','','УСТАНОВКА',
