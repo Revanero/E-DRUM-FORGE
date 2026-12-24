@@ -1019,7 +1019,7 @@ const back=new Set();for(const [p,arr] of byPh){arr.sort((a,b)=>b.c-a.c);arr.sli
 const phBars=new Map();ticks.forEach(x=>{if(!phBars.has(x.ph))phBars.set(x.ph,new Map());const m=phBars.get(x.ph);m.set(x.bar,(m.get(x.bar)||0)+1);});
 const fill=new Set();for(const [p,m] of phBars){const cs=[...m.values()].sort((a,b)=>a-b),med=cs[Math.floor(cs.length/2)]||1;for(const [bar,c] of m)if(c>med*1.4&&c>=4)fill.add(bar);}
 const secFirst=new Set();for(const st of secs){const x=ticks.find(y=>y.et>=st);if(x)secFirst.add(x.t);}
-ticks.forEach(x=>{let p=x.mw;if(x.snare)p+=40;if(x.chord)p+=35;if(x.cym&&x.cls===0)p+=25;if(x.kick&&!x.snare&&!x.cym&&!x.tom)p-=10;if(x.cls===0&&x.kick)p+=15;if(secFirst.has(x.t))p+=30;if(fill.has(x.bar))p+=10;if(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi))p+=15;const mv=Math.max(...x.ns.map(n=>n.v||0));p+=(mv-.8)*20;x.p=p;x.fill=fill.has(x.bar);x.mand=x.cls===0||secFirst.has(x.t)||(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi));});
+ticks.forEach(x=>{let p=x.mw;if(x.snare)p+=40;if(x.chord)p+=35;if(x.cym&&x.cls===0)p+=25;if(x.kick&&x.cls<=1)p+=20;else if(x.kick&&!x.snare&&!x.cym&&!x.tom)p-=10;if(x.cls===0&&x.kick)p+=15;if(secFirst.has(x.t))p+=30;if(fill.has(x.bar))p+=10;if(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi))p+=15;const mv=Math.max(...x.ns.map(n=>n.v||0));p+=(mv-.8)*20;x.p=p;x.fill=fill.has(x.bar);x.mand=x.cls===0||secFirst.has(x.t)||(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi));});
 return{ticks,barTicks};}
 const DIFF_CFG={Hard:{ratio:.74,minRate:2.6,gap:.08},Medium:{ratio:.55,minRate:2.4,gap:.11},Easy:{ratio:.34,minRate:1.6,gap:.20}};
 function diffBest(arr,x){const c=arr.filter(n=>n.c),t=arr.filter(n=>!n.c);
@@ -1035,7 +1035,7 @@ else{const cap=nks.length>=2?2:1;
 if(sn&&nkCount()<cap)add(sn);
 while(nkCount()<cap){const rem=nks.filter(n=>!keys.has(n.l)),b=diffBest(rem,x);if(!b)break;if(lv==='Medium'&&nkCount()>0&&!(b.c||x.fill))break;add(b);}}
 if(kick&&!keys.has(0)){let ok=false;
-if(lv==='Easy'){const hasNK=out.some(n=>n.l>=1);ok=hasNK?x.cls===0:(x.cls<=1||force);}
+if(lv==='Easy'){ok=x.cls<=1||force;}
 else if(lv==='Medium')ok=x.cls<=1||(x.cls===2&&x.chord);
 else ok=x.cls<=2||x.chord||x.fill;
 if(ok||force)add(kick);}
