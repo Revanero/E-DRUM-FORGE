@@ -1885,7 +1885,7 @@ dl(name,blob);toast('Структура собрана: '+fmtB(blob.size),'ok');
 function selectSong(id){if(A.on)pause();S.cur=id;SEL=[];H.u.length=0;H.r.length=0;A.warn='';
 const s=cur(),f=s&&s.notes.Expert.length?eff(s,s.notes.Expert[0].t):0;
 ui.editTick=f;ui.editPos=s?t2s(s,f):0;wdirty=true;tdirty.c=false;tdirty.i=false;
-renderAll();save();if(s)prepare(s);}
+renderAll();save();if(s){prepare(s);ensureCover(s).then(()=>{renderLib();renderSong();});}}
 function newProject(){modal('Новый проект',
 '<div class="g2"><div class="f"><span class="lbl">Название</span><input class="inp" id="npName" value="Моя песня"></div>'+
 '<div class="f"><span class="lbl">Артист</span><input class="inp" id="npArtist" value="Мой проект"></div>'+
@@ -2005,6 +2005,10 @@ s.cover=f.name;s.coverExt=ext(f.name)==='jpg'?'jpg':ext(f.name);
 const old=RT.cov.get(s.id);if(old){try{URL.revokeObjectURL(old);}catch(e){}}
 RT.cov.set(s.id,URL.createObjectURL(new Blob([bytes],{type:f.type||'image/png'})));
 touch(s);renderSong();renderLib();renderFolder();toast('Обложка загружена','ok');}
+async function ensureCover(s){if(!s||!s.cover||RT.cov.has(s.id))return;
+const bb=await getFile(s,s.cover);if(!bb||RT.cov.has(s.id))return;
+const mime=s.coverExt==='jpg'?'image/jpeg':'image/'+(s.coverExt||'png');
+RT.cov.set(s.id,URL.createObjectURL(new Blob([bb],{type:mime})));}
 $('#fAudio').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
 $('#fCover').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
 $('#fImport').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
@@ -2601,9 +2605,8 @@ const b=$('#btnSound');b.classList.toggle('on',!ui.muted);b.classList.toggle('of
 b.innerHTML=(ui.muted?'🔇':'🔊')+'<span>'+(ui.muted?'Звук выкл':'Звук вкл')+'</span>';
 syncTr();requestAnimationFrame(loop);
 await IDB.open();await restoreRoot();renderStorage();
+await Promise.all(S.songs.map(s=>ensureCover(s)));
 if(hasP()){const s=cur();prepare(s);
-for(const f of (s.sources||[]))if(f.kind==='image'&&s.cover===f.name){const bb=await getFile(s,f.name);
-if(bb&&!RT.cov.has(s.id))RT.cov.set(s.id,URL.createObjectURL(new Blob([bb])));}
 renderLib();renderSong();renderSource();}
 setTimeout(()=>$('#boot').classList.add('off'),480);
 setTimeout(()=>{if(!S.songs.length)toast('Встроенных песен нет. Перетащите .chart, .mid или mp3 — или создайте проект.','ok');
