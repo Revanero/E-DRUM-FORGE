@@ -1278,14 +1278,6 @@ x.font='500 '+Math.round(size*.045)+'px Inter, Arial, sans-serif';x.fillStyle='#
 return new Promise(r=>{try{c.toBlob(b=>{b?b.arrayBuffer().then(ab=>r(new Uint8Array(ab))):r(null);},'image/png');}catch(e){r(null);}});}
 async function coverBytes(s){if(s.cover){const b=await getFile(s,s.cover);if(b)return b;}return await coverPNG(s);}
 function ini2(s){return (String(s.name||'?').trim()[0]||'?').toUpperCase()+(String(s.artist||'').trim()[0]||'').toUpperCase();}
-function readme(s){const ms=offMs(s);return['E-DRUM FORGE · Custom DLC','====================================','',
-'Песня: '+s.name,'Артист: '+s.artist,'BPM: '+segs(s).map(t=>t.bpm).join(' → '),'Размер: '+s.tsNum+'/'+s.tsDen,'Чартер: '+s.charter,
-'Нот: '+DIFFS.map(d=>d+'='+baked(s,d).length).join(', '),'Pro-drums: '+(s.proDrums?'да':'нет'),'Overdrive: '+(s.od||[]).length,
-'Сдвиг на момент экспорта: '+sgn(ms,1)+' мс','','УСТАНОВКА',
-'1. Скопируйте содержимое в <папка игры>/Clone Hero/Songs/'+s.folder+'/','2. Settings -> Scan Songs.','3. Settings -> Controllers: назначьте установку.','',
-'ФОРМАТ','Resolution 192. 0=Kick 1=Red 2=Yellow 3=Blue 4=Green.','Тарелки: 66/67/68 на том же тике. Overdrive: S 2 <тики>.','',
-s.audio.kind==='guide'?'ВНИМАНИЕ: song.wav — синтезированный гайд-трек студии, не оригинал.':'Аудио: '+(s.audio.name||''),
-'Первый удар: '+(s.notes.Expert.length?fmt(firstSec(s),true):'—'),''].join('\r\n');}
 
 /* ============ AUDIO (source-keyed cache; fixes silent guide fallback) ============ */
 function ensure(){if(A.ctx)return A.ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -1475,8 +1467,7 @@ const d=await D.root.getDirectoryHandle(s.folder,{create:true}),src=await d.getD
 out=await d.getDirectoryHandle('готовый проект',{create:true});
 await wf(d,'project.json',enc.encode(JSON.stringify(s,null,2)));let n=0;
 for(const f of (s.sources||[])){const b=await getFile(s,f.name);if(b){await wf(src,f.name,b);n++;}}
-if(!(s.sources||[]).length)await wf(src,'README.txt',enc.encode('Складывай сюда исходники: .chart, .mid, аудио, обложку.\r\n'));
-await wf(out,'notes.chart',enc.encode(buildChart(s)));await wf(out,'song.ini',enc.encode(buildIni(s)));await wf(out,'README.txt',enc.encode(readme(s)));
+await wf(out,'notes.chart',enc.encode(buildChart(s)));await wf(out,'song.ini',enc.encode(buildIni(s)));
 const cov=await coverBytes(s);if(cov)await wf(out,'album.'+(s.coverExt||'png'),cov);
 if(withAudio){if(s.audio.kind==='file'&&s.audio.name){const b=await getFile(s,s.audio.name);
 if(b)await wf(out,'song.'+(s.audio.ext||'mp3'),b);else await wf(out,'АУДИО-НУЖНО-ДОБАВИТЬ.txt',enc.encode('Файл '+s.audio.name+' не был в памяти. Положите его сюда как song.'+(s.audio.ext||'mp3')+'.\r\n'));}
@@ -1766,7 +1757,7 @@ $('#folderTree').innerHTML='<span class="n">'+esc(htmlDir())+'</span>\n└─ <s
 '   ├─ <span class="d">изначальные материалы/</span>\n'+(sr||'   │  └─ <span class="n">пусто</span>')+'\n'+
 '   ├─ <span class="d">готовый проект/</span>\n   │  ├─ <span class="f2">notes.chart</span> <span class="n">'+fmtB(cs)+'</span> <span class="mg">сдвиг '+sgn(offMs(s),0)+' мс</span>\n'+
 '   │  ├─ <span class="f2">song.ini</span> <span class="n">'+fmtB(is)+'</span>\n   │  ├─ <span class="f2">'+esc(an)+'</span> <span class="n">≈'+fmtB(as)+'</span>\n'+
-'   │  ├─ <span class="f2">album.'+(s.coverExt||'png')+'</span>\n   │  └─ <span class="f2">README.txt</span>\n   └─ <span class="f2">project.json</span>';
+'   │  └─ <span class="f2">album.'+(s.coverExt||'png')+'</span>\n   └─ <span class="f2">project.json</span>';
 const sl=$('#srcList');sl.innerHTML='';$('#srcCount').textContent=(s.sources||[]).length;
 if(!(s.sources||[]).length)sl.innerHTML='<div class="muted" style="font-size:11px;padding:6px">Материалов пока нет.</div>';
 (s.sources||[]).forEach((f,i)=>{const d=document.createElement('div');
@@ -1776,7 +1767,7 @@ b.onclick=async()=>{const bb=await getFile(s,f.name);if(bb)dl(f.name,bb);else to
 const x=document.createElement('button');x.className='btn xs dg';x.textContent='✕';
 x.onclick=()=>{pushH();s.sources.splice(i,1);IDB.del('f',s.id+'/'+f.name);RT.bytes.delete(s.id+'/'+f.name);touch(s);renderFolder();};
 const w=document.createElement('span');w.style.display='flex';w.style.gap='4px';w.appendChild(b);w.appendChild(x);d.appendChild(w);sl.appendChild(d);});
-$('#outList').innerHTML=[['notes.chart',cs],['song.ini',is],[an,as],['album.'+(s.coverExt||'png'),0],['README.txt',1900]]
+$('#outList').innerHTML=[['notes.chart',cs],['song.ini',is],[an,as],['album.'+(s.coverExt||'png'),0]]
 .map(r=>'<div><span>'+esc(r[0])+'</span><span>'+(r[1]?fmtB(r[1]):'генерируется')+'</span></div>').join('');
 $('#storeTable').innerHTML=[['Папка проекта',s.folder],['Корень',D.root?D.root.name:'не подключён'],['project.json',s.disk?'записан':'не записан'],
 ['localStorage',STORE],['IndexedDB',IDB.ok?'доступен':'недоступен'],['Сдвиг',sgn(offMs(s),1)+' мс']]
@@ -1844,7 +1835,7 @@ $('#checkSum').textContent=list.filter(i=>i.k==='bad').length+' ошибок · 
 $('#checkBadge').textContent=list.filter(i=>i.k==='bad'||i.k==='warn').length;renderExpSum();}
 function renderExpSum(){const s=cur();if(!s)return;const enc=new TextEncoder();
 const an=s.audio.kind==='file'&&s.audio.name?'song.'+(s.audio.ext||'mp3'):'song.wav';
-const rows=[['notes.chart',enc.encode(buildChart(s)).length],['song.ini',enc.encode(buildIni(s)).length],[an,0],['album.'+(s.coverExt||'png'),0],['README.txt',1900]];
+const rows=[['notes.chart',enc.encode(buildChart(s)).length],['song.ini',enc.encode(buildIni(s)).length],[an,0],['album.'+(s.coverExt||'png'),0]];
 $('#expSum').innerHTML='<div style="border:0;background:none;padding:0;color:var(--grn)">'+esc(s.folder)+'/</div>'+
 rows.map(r=>'<div><span>└ '+esc(r[0])+'</span><span>'+(r[1]?fmtB(r[1]):'генерируется')+'</span></div>').join('')+
 '<div><span>живой сдвиг</span><span style="color:var(--mg)">'+sgn(offMs(s),1)+' мс</span></div>';}
@@ -1865,11 +1856,10 @@ if(b)f.push({name:s.folder+'/song.'+(s.audio.ext||'mp3'),data:b});
 else f.push({name:s.folder+'/АУДИО-НУЖНО-ДОБАВИТЬ.txt',data:enc.encode('Положите сюда '+s.audio.name+' как song.'+(s.audio.ext||'mp3')+'.\r\n')});}
 else{let b=validBuf(s);if(!b)b=await prepare(s);if(b)f.push({name:s.folder+'/song.wav',data:wav(b)});}
 const cov=await coverBytes(s);if(cov)f.push({name:s.folder+'/album.'+(s.coverExt||'png'),data:cov});
-f.push({name:s.folder+'/README.txt',data:enc.encode(readme(s))});return f;}
+return f;}
 async function treeFiles(s){const enc=new TextEncoder(),f=[],base=s.folder+'/';
-f.push({name:base+'project.json',data:enc.encode(JSON.stringify(s,null,2))});let any=false;
-for(const src of (s.sources||[])){const b=await getFile(s,src.name);if(b){f.push({name:base+'изначальные материалы/'+src.name,data:b});any=true;}}
-if(!any)f.push({name:base+'изначальные материалы/README.txt',data:enc.encode('Складывай сюда исходники.\r\n')});
+f.push({name:base+'project.json',data:enc.encode(JSON.stringify(s,null,2))});
+for(const src of (s.sources||[])){const b=await getFile(s,src.name);if(b)f.push({name:base+'изначальные материалы/'+src.name,data:b});}
 const ready=await dlcFiles(s);ready.forEach(r=>f.push({name:base+'готовый проект/'+r.name.split('/').slice(1).join('/'),data:r.data}));return f;}
 async function exportZip(list){if(!list.length)return toast('Нет проектов','warn');const btn=$('#btnExport');btn.textContent='Сборка…';
 try{let files=[];for(const s of list)files=files.concat(await dlcFiles(s));
