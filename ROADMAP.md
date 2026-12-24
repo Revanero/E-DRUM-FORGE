@@ -16,5 +16,11 @@
 - Add functionality for splitting a song into named sections — Intro, Verse 1, Chorus, Verse 2, Instrumental, Bridge, Outro, etc.
 - Provide convenient tools for creating, renaming and adjusting sections within a project.
 
+### Automatic difficulty generation — refinement
+- Continue tuning the generator against a larger and more varied set of songs to improve accuracy and musicality across styles and tempos.
+
+## Completed
+
 ### Automatic difficulty generation
-- Automatically generate Hard, Medium and Easy drum difficulties from the reference Expert chart.
+- Completed on 24.12.2026.
+- Generate Hard, Medium and Easy drum difficulties from the reference Expert chart as an additive cascade (Easy ⊆ Medium ⊆ Hard ⊆ Expert), selecting only existing Expert notes — never synthesizing new ones.
