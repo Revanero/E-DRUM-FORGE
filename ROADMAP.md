@@ -15,3 +15,6 @@
 ### Song section management
 - Add functionality for splitting a song into named sections — Intro, Verse 1, Chorus, Verse 2, Instrumental, Bridge, Outro, etc.
 - Provide convenient tools for creating, renaming and adjusting sections within a project.
+
+### Automatic difficulty generation
+- Automatically generate Hard, Medium and Easy drum difficulties from the reference Expert chart.
