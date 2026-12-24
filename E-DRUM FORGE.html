@@ -1021,31 +1021,45 @@ const fill=new Set();for(const [p,m] of phBars){const cs=[...m.values()].sort((a
 const secFirst=new Set();for(const st of secs){const x=ticks.find(y=>y.et>=st);if(x)secFirst.add(x.t);}
 ticks.forEach(x=>{let p=x.mw;if(x.snare)p+=40;if(x.chord)p+=35;if(x.cym&&x.cls===0)p+=25;if(x.kick&&!x.snare&&!x.cym&&!x.tom)p-=10;if(x.cls===0&&x.kick)p+=15;if(secFirst.has(x.t))p+=30;if(fill.has(x.bar))p+=10;if(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi))p+=15;const mv=Math.max(...x.ns.map(n=>n.v||0));p+=(mv-.8)*20;x.p=p;x.fill=fill.has(x.bar);x.mand=x.cls===0||secFirst.has(x.t)||(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi));});
 return{ticks,barTicks};}
-function diffPick(ctx,lv){const ratio={Hard:.74,Medium:.52,Easy:.31}[lv],gap={Hard:.08,Medium:.11,Easy:.20}[lv],ticks=ctx.ticks;
-const quota=new Map();for(const [bar,c] of ctx.barTicks){const x=ticks.find(y=>y.bar===bar),max=Math.floor((x?x.barSec:1)/gap)+1;quota.set(bar,Math.max(1,Math.min(Math.round(c*ratio),max)));}
-const sel=[],ss=[],cnt=new Map(),set=new Set();
-const bis=v=>{let l=0,r=ss.length;while(l<r){const m=(l+r)>>1;if(ss[m]<v)l=m+1;else r=m;}return l;};
-const ok=(x,free)=>{const i=bis(x.sec),p=i>0?ss[i-1]:-1e9,n=i<ss.length?ss[i]:1e9;if(x.sec-p<gap-1e-6||n-x.sec<gap-1e-6)return false;if(!free&&(cnt.get(x.bar)||0)>=quota.get(x.bar))return false;return true;};
-const add=x=>{const i=bis(x.sec);sel.splice(i,0,x);ss.splice(i,0,x.sec);cnt.set(x.bar,(cnt.get(x.bar)||0)+1);set.add(x.t);};
-ticks.filter(x=>x.mand).sort((a,b)=>b.p-a.p).forEach(x=>{if(ok(x,x.cls===0))add(x);});
-for(const [bar] of ctx.barTicks){if(!(cnt.get(bar)||0)){const x=ticks.filter(y=>y.bar===bar).sort((a,b)=>b.p-a.p)[0];if(x&&ok(x,true))add(x);}}
-ticks.filter(x=>!set.has(x.t)).sort((a,b)=>b.p-a.p).forEach(x=>{if(ok(x,false))add(x);});
-return sel;}
-function diffVoices(lv,sel){const out=[];
-const best=(arr,x)=>{const c=arr.filter(n=>n.c),t=arr.filter(n=>!n.c);
+const DIFF_CFG={Hard:{ratio:.74,minRate:2.6,gap:.08},Medium:{ratio:.55,minRate:2.4,gap:.11},Easy:{ratio:.34,minRate:1.6,gap:.20}};
+function diffBest(arr,x){const c=arr.filter(n=>n.c),t=arr.filter(n=>!n.c);
 if(c.length)return x.cls===0?(c.find(n=>n.l===4)||c.find(n=>n.l===3)||c[0]):(c.find(n=>n.l===3)||c.find(n=>n.l===4)||c[0]);
-return t.length?t[0]:null;};
-for(const x of sel){const ns=x.ns,kick=ns.find(n=>n.l===0),nk=ns.filter(n=>n.l>=1&&n.l<=4),sn=nk.find(n=>n.l===1),oth=nk.filter(n=>n.l!==1);
-let voices=[];
-if(lv==='Easy'){voices=sn?[sn]:(nk.length?[best(nk,x)].filter(Boolean):[]);}
-else{if(sn)voices.push(sn);const cap=lv==='Hard'?2:(x.chord?2:1);
-if(oth.length&&voices.length<cap){const b=best(oth,x);if(b&&(lv==='Hard'||b.c||x.fill))voices.push(b);}
-if(!sn&&!voices.length&&nk.length){const b=best(nk,x);if(b)voices.push(b);}}
-let ik=false;if(kick){if(lv==='Hard')ik=x.cls<=2||x.chord||x.fill;else if(lv==='Medium')ik=x.cls<=1||(x.cls===2&&x.chord);else ik=x.cls===0;}
-if(ik)out.push(kick);voices.forEach(n=>out.push(n));}
-return dedupe(out);}
-function genDiff(s,lv){const ctx=diffCtx(s);return ctx?diffVoices(lv,diffPick(ctx,lv)):[];}
-function genDiffs(s){const ctx=diffCtx(s);if(!ctx)return{Hard:[],Medium:[],Easy:[]};const o={};['Hard','Medium','Easy'].forEach(lv=>o[lv]=diffVoices(lv,diffPick(ctx,lv)));return o;}
+return t.length?t[0]:null;}
+function diffVoiceAt(lv,x,locked,force){const out=[],keys=new Set();
+const add=n=>{if(n&&!keys.has(n.l)){keys.add(n.l);out.push(n);}};
+(locked||[]).forEach(add);
+const ns=x.ns,kick=ns.find(n=>n.l===0),nks=ns.filter(n=>n.l>=1&&n.l<=4),sn=nks.find(n=>n.l===1);
+const nkCount=()=>out.reduce((a,n)=>a+(n.l>=1?1:0),0);
+if(lv==='Easy'){if(!nkCount()){const b=sn||diffBest(nks,x);if(b)add(b);}}
+else{const cap=nks.length>=2?2:1;
+if(sn&&nkCount()<cap)add(sn);
+while(nkCount()<cap){const rem=nks.filter(n=>!keys.has(n.l)),b=diffBest(rem,x);if(!b)break;if(lv==='Medium'&&nkCount()>0&&!(b.c||x.fill))break;add(b);}}
+if(kick&&!keys.has(0)){let ok=false;
+if(lv==='Easy'){const hasNK=out.some(n=>n.l>=1);ok=hasNK?x.cls===0:(x.cls<=1||force);}
+else if(lv==='Medium')ok=x.cls<=1||(x.cls===2&&x.chord);
+else ok=x.cls<=2||x.chord||x.fill;
+if(ok||force)add(kick);}
+return out;}
+function diffPickLv(ctx,lv,prev){const cfg=DIFF_CFG[lv],gap=cfg.gap,ticks=ctx.ticks;
+const byBar=new Map();for(const x of ticks){if(!byBar.has(x.bar))byBar.set(x.bar,[]);byBar.get(x.bar).push(x);}
+const want=new Map();for(const [bar,arr] of byBar){const c=arr.length,bs=arr[0].barSec||1,maxByGap=Math.floor(bs/gap)+1,t=Math.max(1,Math.ceil(bs*cfg.minRate-1e-9),Math.round(c*cfg.ratio));want.set(bar,Math.max(1,Math.min(c,maxByGap,t)));}
+const entries=new Map(),ss=[],cnt=new Map();
+for(const x of ticks){if(!prev.has(x.t))continue;const pe=prev.get(x.t),notes=diffVoiceAt(lv,x,pe.notes,false);if(!notes.length)continue;entries.set(x.t,{x,notes});ss.push(x.sec);cnt.set(x.bar,(cnt.get(x.bar)||0)+1);}
+const inh=new Map(cnt),cap=new Map();for(const bar of byBar.keys())cap.set(bar,Math.max(want.get(bar),inh.get(bar)||0));
+const bis=v=>{let l=0,r=ss.length;while(l<r){const m=(l+r)>>1;if(ss[m]<v)l=m+1;else r=m;}return l;};
+const fits=x=>{const i=bis(x.sec),p=i>0?ss[i-1]:-1e9,n=i<ss.length?ss[i]:1e9;return x.sec-p>=gap-1e-6&&n-x.sec>=gap-1e-6;};
+const can=(x,free,ig)=>{if(!ig&&!fits(x))return false;if(!free&&(cnt.get(x.bar)||0)>=cap.get(x.bar))return false;return true;};
+const add=(x,notes)=>{const i=bis(x.sec);ss.splice(i,0,x.sec);entries.set(x.t,{x,notes});cnt.set(x.bar,(cnt.get(x.bar)||0)+1);};
+const ord=(a,b)=>b.p-a.p||a.et-b.et;
+ticks.filter(x=>x.mand&&!entries.has(x.t)).sort(ord).forEach(x=>{const notes=diffVoiceAt(lv,x,[],false);if(notes.length&&can(x,x.cls===0,false))add(x,notes);});
+for(const [bar,arr] of byBar){if(cnt.get(bar))continue;const cs=arr.filter(x=>!entries.has(x.t)).sort(ord);let done=false;
+for(const x of cs){const notes=diffVoiceAt(lv,x,[],false);if(notes.length&&can(x,true,false)){add(x,notes);done=true;break;}}
+if(!done)for(const x of cs){const notes=diffVoiceAt(lv,x,[],true);if(notes.length&&can(x,true,false)){add(x,notes);done=true;break;}}}
+ticks.filter(x=>!entries.has(x.t)).sort(ord).forEach(x=>{if(!can(x,false,false))return;const notes=diffVoiceAt(lv,x,[],false);if(notes.length)add(x,notes);});
+return entries;}
+function genDiff(s,lv){return genDiffs(s)[lv]||[];}
+function genDiffs(s){const ctx=diffCtx(s);if(!ctx)return{Hard:[],Medium:[],Easy:[]};const o={};let prev=new Map();
+for(const lv of ['Easy','Medium','Hard']){prev=diffPickLv(ctx,lv,prev);o[lv]=dedupe([...prev.values()].flatMap(e=>e.notes));}return o;}
 function syncHist(){const u=H.u.length>0,r=H.r.length>0;
 const set=(id,on)=>{const b=$(id);if(b)b.disabled=!on;};
 set('#btnUndo',u);set('#btnUndoTop',u);set('#btnRedo',r);set('#btnRedoTop',r);}
