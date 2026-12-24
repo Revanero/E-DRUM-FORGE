@@ -702,8 +702,8 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
       <div class="pane" data-pane="check"><div class="sp2">
         <div class="card"><div class="ch"><span class="dot"></span><h3>Валидация DLC</h3><span class="sp" id="checkSum">—</span></div><div class="cb" id="checkList"></div></div>
         <div class="grid2">
-          <div class="card"><div class="ch"><span class="dot" style="background:var(--yel);box-shadow:0 0 10px var(--yel)"></span><h3>Авто-редукция</h3></div>
-            <div class="cb"><p class="muted" style="margin:0;font-size:11.5px">Из Expert строятся Hard / Medium / Easy.</p>
+          <div class="card"><div class="ch"><span class="dot" style="background:var(--yel);box-shadow:0 0 10px var(--yel)"></span><h3>Авто-сложности</h3></div>
+            <div class="cb"><p class="muted" style="margin:0;font-size:11.5px">Из Expert строятся Hard / Medium / Easy с учётом размера, темпа и грува.</p>
               <div class="row wrap"><label class="sw"><input type="checkbox" id="rH" checked><i></i>Hard</label><label class="sw"><input type="checkbox" id="rM" checked><i></i>Medium</label><label class="sw"><input type="checkbox" id="rE" checked><i></i>Easy</label></div>
               <button class="btn acc w" id="btnReduce">Построить партии</button></div></div>
           <div class="card"><div class="ch"><span class="dot" style="background:var(--grn);box-shadow:0 0 10px var(--grn)"></span><h3>Состав DLC</h3></div>
@@ -1001,10 +1001,65 @@ function addN(s,d,n,h){if(!s)return;const a=s.notes[d],i=a.findIndex(o=>o.t===n.
 if(i>=0){a[i].c=n.c?1:0;a[i].v=n.v==null?.9:n.v;}else a.push({t:Math.max(0,Math.round(n.t)),l:n.l,c:n.c?1:0,v:n.v==null?.9:n.v});
 sortN(a);if(h!==false)pushH();inval(s);}
 function vel(l,c,slot){if(l===0)return 1;if(c&&l===4)return 1;if(l===1)return .95;return slot%2?.62:.85;}
-function reduce(src,lv){return dedupe(src.filter(n=>{const q=((n.t%TPQ)+TPQ)%TPQ,e=((n.t%96)+96)%96,b=((n.t%BAR)+BAR)%BAR;
-if(lv==='Hard')return n.l===0?e===0:q%96===0;if(lv==='Medium')return q===0;
-if(lv==='Easy'){if(n.l===0)return b===0||b===TPQ*2;if(n.l===1)return b===TPQ||b===TPQ*3;return n.l===4&&n.c===1&&n.t%(BAR*4)===0;}return true;})
-.map(n=>({t:n.t,l:n.l,c:lv==='Easy'?0:n.c,v:n.v})));}
+function diffCtx(s){const ex=s.notes.Expert;if(!ex.length)return null;
+const byT=new Map();ex.forEach(n=>{if(!byT.has(n.t))byT.set(n.t,[]);byT.get(n.t).push(n);});
+const secs=(s.sections||[]).map(e=>mTick(s,e.tick)).sort((a,b)=>a-b);
+const ticks=[];
+for(const [t,ns] of byT){const et=eff(s,t),q=tsAt(s,et),bs=q.pos+Math.floor(Math.max(0,et-q.pos)/q.bl)*q.bl,bl=q.bl,beat=bl/q.num,pos=et-bs,bi=Math.floor(pos/beat),pb=pos-bi*beat,sec=t2s(s,et),bar=barOf(s,et),barSec=t2s(s,bs+bl)-t2s(s,bs);
+let cls,mw;const tol=12;
+if(pos<=tol){cls=0;mw=100;}else if(pb<=tol||beat-pb<=tol){cls=1;mw=80;}else if(Math.abs(pb-beat/2)<=tol){cls=2;mw=55;}else if(Math.abs(pb-beat/4)<=tol||Math.abs(pb-3*beat/4)<=tol){cls=3;mw=30;}else{cls=4;mw=18;}
+const kick=ns.some(n=>n.l===0),snare=ns.some(n=>n.l===1),nk=ns.filter(n=>n.l>=1&&n.l<=4),chord=nk.length>=2,cym=nk.some(n=>n.c),tom=nk.some(n=>n.l>=2&&!n.c);
+let ph=0;for(let i=0;i<secs.length;i++)if(et>=secs[i])ph=i+1;if(!secs.length)ph=Math.floor((bar-1)/4);
+ticks.push({t,et,sec,bar,bs,bl,beat,bi,cls,mw,kick,snare,chord,cym,tom,ns,ph,barSec});}
+ticks.sort((a,b)=>a.et-b.et);
+const barTicks=new Map();ticks.forEach(x=>barTicks.set(x.bar,(barTicks.get(x.bar)||0)+1));
+const phSnare=new Map();ticks.forEach(x=>{if(x.snare&&x.cls<=1){const k=x.ph+':'+x.bi;phSnare.set(k,(phSnare.get(k)||0)+1);}});
+const byPh=new Map();for(const [k,c] of phSnare){const p=+k.split(':')[0],b=+k.split(':')[1];if(!byPh.has(p))byPh.set(p,[]);byPh.get(p).push({b,c});}
+const back=new Set();for(const [p,arr] of byPh){arr.sort((a,b)=>b.c-a.c);arr.slice(0,2).forEach(x=>back.add(p+':'+x.b));}
+const phBars=new Map();ticks.forEach(x=>{if(!phBars.has(x.ph))phBars.set(x.ph,new Map());const m=phBars.get(x.ph);m.set(x.bar,(m.get(x.bar)||0)+1);});
+const fill=new Set();for(const [p,m] of phBars){const cs=[...m.values()].sort((a,b)=>a-b),med=cs[Math.floor(cs.length/2)]||1;for(const [bar,c] of m)if(c>med*1.4&&c>=4)fill.add(bar);}
+const secFirst=new Set();for(const st of secs){const x=ticks.find(y=>y.et>=st);if(x)secFirst.add(x.t);}
+ticks.forEach(x=>{let p=x.mw;if(x.snare)p+=40;if(x.chord)p+=35;if(x.cym&&x.cls===0)p+=25;if(x.kick&&x.cls<=1)p+=20;else if(x.kick&&!x.snare&&!x.cym&&!x.tom)p-=10;if(x.cls===0&&x.kick)p+=15;if(secFirst.has(x.t))p+=30;if(fill.has(x.bar))p+=10;if(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi))p+=15;const mv=Math.max(...x.ns.map(n=>n.v||0));p+=(mv-.8)*20;x.p=p;x.fill=fill.has(x.bar);x.mand=x.cls===0||secFirst.has(x.t)||(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi));});
+return{ticks,barTicks};}
+const DIFF_CFG={Hard:{ratio:.74,minRate:2.6,gap:.08},Medium:{ratio:.55,minRate:2.4,gap:.11},Easy:{ratio:.34,minRate:1.6,gap:.20}};
+function diffBest(arr,x){const c=arr.filter(n=>n.c),t=arr.filter(n=>!n.c);
+if(c.length)return x.cls===0?(c.find(n=>n.l===4)||c.find(n=>n.l===3)||c[0]):(c.find(n=>n.l===3)||c.find(n=>n.l===4)||c[0]);
+return t.length?t[0]:null;}
+function diffVoiceAt(lv,x,locked,force){const out=[],keys=new Set();
+const add=n=>{if(n&&!keys.has(n.l)){keys.add(n.l);out.push(n);}};
+(locked||[]).forEach(add);
+const ns=x.ns,kick=ns.find(n=>n.l===0),nks=ns.filter(n=>n.l>=1&&n.l<=4),sn=nks.find(n=>n.l===1);
+const nkCount=()=>out.reduce((a,n)=>a+(n.l>=1?1:0),0);
+if(lv==='Easy'){if(!nkCount()){const b=sn||diffBest(nks,x);if(b)add(b);}}
+else{const cap=nks.length>=2?2:1;
+if(sn&&nkCount()<cap)add(sn);
+while(nkCount()<cap){const rem=nks.filter(n=>!keys.has(n.l)),b=diffBest(rem,x);if(!b)break;if(lv==='Medium'&&nkCount()>0&&!(b.c||x.fill))break;add(b);}}
+if(kick&&!keys.has(0)){let ok=false;
+if(lv==='Easy'){ok=x.cls<=1||force;}
+else if(lv==='Medium')ok=x.cls<=1||(x.cls===2&&x.chord);
+else ok=x.cls<=2||x.chord||x.fill;
+if(ok||force)add(kick);}
+return out;}
+function diffPickLv(ctx,lv,prev){const cfg=DIFF_CFG[lv],gap=cfg.gap,ticks=ctx.ticks;
+const byBar=new Map();for(const x of ticks){if(!byBar.has(x.bar))byBar.set(x.bar,[]);byBar.get(x.bar).push(x);}
+const want=new Map();for(const [bar,arr] of byBar){const c=arr.length,bs=arr[0].barSec||1,maxByGap=Math.floor(bs/gap)+1,t=Math.max(1,Math.ceil(bs*cfg.minRate-1e-9),Math.round(c*cfg.ratio));want.set(bar,Math.max(1,Math.min(c,maxByGap,t)));}
+const entries=new Map(),ss=[],cnt=new Map();
+for(const x of ticks){if(!prev.has(x.t))continue;const pe=prev.get(x.t),notes=diffVoiceAt(lv,x,pe.notes,false);if(!notes.length)continue;entries.set(x.t,{x,notes});ss.push(x.sec);cnt.set(x.bar,(cnt.get(x.bar)||0)+1);}
+const inh=new Map(cnt),cap=new Map();for(const bar of byBar.keys())cap.set(bar,Math.max(want.get(bar),inh.get(bar)||0));
+const bis=v=>{let l=0,r=ss.length;while(l<r){const m=(l+r)>>1;if(ss[m]<v)l=m+1;else r=m;}return l;};
+const fits=x=>{const i=bis(x.sec),p=i>0?ss[i-1]:-1e9,n=i<ss.length?ss[i]:1e9;return x.sec-p>=gap-1e-6&&n-x.sec>=gap-1e-6;};
+const can=(x,free,ig)=>{if(!ig&&!fits(x))return false;if(!free&&(cnt.get(x.bar)||0)>=cap.get(x.bar))return false;return true;};
+const add=(x,notes)=>{const i=bis(x.sec);ss.splice(i,0,x.sec);entries.set(x.t,{x,notes});cnt.set(x.bar,(cnt.get(x.bar)||0)+1);};
+const ord=(a,b)=>b.p-a.p||a.et-b.et;
+ticks.filter(x=>x.mand&&!entries.has(x.t)).sort(ord).forEach(x=>{const notes=diffVoiceAt(lv,x,[],false);if(notes.length&&can(x,x.cls===0,false))add(x,notes);});
+for(const [bar,arr] of byBar){if(cnt.get(bar))continue;const cs=arr.filter(x=>!entries.has(x.t)).sort(ord);let done=false;
+for(const x of cs){const notes=diffVoiceAt(lv,x,[],false);if(notes.length&&can(x,true,false)){add(x,notes);done=true;break;}}
+if(!done)for(const x of cs){const notes=diffVoiceAt(lv,x,[],true);if(notes.length&&can(x,true,false)){add(x,notes);done=true;break;}}}
+ticks.filter(x=>!entries.has(x.t)).sort(ord).forEach(x=>{if(!can(x,false,false))return;const notes=diffVoiceAt(lv,x,[],false);if(notes.length)add(x,notes);});
+return entries;}
+function genDiff(s,lv){return genDiffs(s)[lv]||[];}
+function genDiffs(s){const ctx=diffCtx(s);if(!ctx)return{Hard:[],Medium:[],Easy:[]};const o={};let prev=new Map();
+for(const lv of ['Easy','Medium','Hard']){prev=diffPickLv(ctx,lv,prev);o[lv]=dedupe([...prev.values()].flatMap(e=>e.notes));}return o;}
 function syncHist(){const u=H.u.length>0,r=H.r.length>0;
 const set=(id,on)=>{const b=$(id);if(b)b.disabled=!on;};
 set('#btnUndo',u);set('#btnUndoTop',u);set('#btnRedo',r);set('#btnRedoTop',r);}
@@ -1091,10 +1146,10 @@ conf.push({tick:arr[0].tick,lane:arr[0].lane,notes:arr.map(h=>h.midi),pick:p.mid
 let v=p.v;if(oh==='accent'&&arr.some(h=>h.midi===46))v=1;
 out.push({t:qMus(p.tick),l:p.lane,c:p.cym,v});});
 return{notes:dedupe(out),conflicts:conf};}
-function applyMidi(s,m,res){s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');
-s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');
+function applyMidi(s,m,res){s.notes.Expert=res.notes;
 s.tempo=m.tempo;s.ts=m.ts;s.tsNum=m.ts[0].num;s.tsDen=m.ts[0].den;s.bpm=m.tempo[m.tempo.length-1].bpm;
 if(m.markers.length)s.sections=m.markers.map(x=>({tick:x.tick,name:x.name}));
+const gd=genDiffs(s);s.notes.Hard=gd.Hard;s.notes.Medium=gd.Medium;s.notes.Easy=gd.Easy;
 s.source='midi';
 const last=res.notes.length?res.notes[res.notes.length-1].t:0;
 s.audio.bars=Math.max(s.audio.bars||32,Math.ceil(last/BT(s))+4);}
@@ -1223,14 +1278,6 @@ x.font='500 '+Math.round(size*.045)+'px Inter, Arial, sans-serif';x.fillStyle='#
 return new Promise(r=>{try{c.toBlob(b=>{b?b.arrayBuffer().then(ab=>r(new Uint8Array(ab))):r(null);},'image/png');}catch(e){r(null);}});}
 async function coverBytes(s){if(s.cover){const b=await getFile(s,s.cover);if(b)return b;}return await coverPNG(s);}
 function ini2(s){return (String(s.name||'?').trim()[0]||'?').toUpperCase()+(String(s.artist||'').trim()[0]||'').toUpperCase();}
-function readme(s){const ms=offMs(s);return['E-DRUM FORGE · Custom DLC','====================================','',
-'Песня: '+s.name,'Артист: '+s.artist,'BPM: '+segs(s).map(t=>t.bpm).join(' → '),'Размер: '+s.tsNum+'/'+s.tsDen,'Чартер: '+s.charter,
-'Нот: '+DIFFS.map(d=>d+'='+baked(s,d).length).join(', '),'Pro-drums: '+(s.proDrums?'да':'нет'),'Overdrive: '+(s.od||[]).length,
-'Сдвиг на момент экспорта: '+sgn(ms,1)+' мс','','УСТАНОВКА',
-'1. Скопируйте содержимое в <папка игры>/Clone Hero/Songs/'+s.folder+'/','2. Settings -> Scan Songs.','3. Settings -> Controllers: назначьте установку.','',
-'ФОРМАТ','Resolution 192. 0=Kick 1=Red 2=Yellow 3=Blue 4=Green.','Тарелки: 66/67/68 на том же тике. Overdrive: S 2 <тики>.','',
-s.audio.kind==='guide'?'ВНИМАНИЕ: song.wav — синтезированный гайд-трек студии, не оригинал.':'Аудио: '+(s.audio.name||''),
-'Первый удар: '+(s.notes.Expert.length?fmt(firstSec(s),true):'—'),''].join('\r\n');}
 
 /* ============ AUDIO (source-keyed cache; fixes silent guide fallback) ============ */
 function ensure(){if(A.ctx)return A.ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -1420,8 +1467,7 @@ const d=await D.root.getDirectoryHandle(s.folder,{create:true}),src=await d.getD
 out=await d.getDirectoryHandle('готовый проект',{create:true});
 await wf(d,'project.json',enc.encode(JSON.stringify(s,null,2)));let n=0;
 for(const f of (s.sources||[])){const b=await getFile(s,f.name);if(b){await wf(src,f.name,b);n++;}}
-if(!(s.sources||[]).length)await wf(src,'README.txt',enc.encode('Складывай сюда исходники: .chart, .mid, аудио, обложку.\r\n'));
-await wf(out,'notes.chart',enc.encode(buildChart(s)));await wf(out,'song.ini',enc.encode(buildIni(s)));await wf(out,'README.txt',enc.encode(readme(s)));
+await wf(out,'notes.chart',enc.encode(buildChart(s)));await wf(out,'song.ini',enc.encode(buildIni(s)));
 const cov=await coverBytes(s);if(cov)await wf(out,'album.'+(s.coverExt||'png'),cov);
 if(withAudio){if(s.audio.kind==='file'&&s.audio.name){const b=await getFile(s,s.audio.name);
 if(b)await wf(out,'song.'+(s.audio.ext||'mp3'),b);else await wf(out,'АУДИО-НУЖНО-ДОБАВИТЬ.txt',enc.encode('Файл '+s.audio.name+' не был в памяти. Положите его сюда как song.'+(s.audio.ext||'mp3')+'.\r\n'));}
@@ -1711,7 +1757,7 @@ $('#folderTree').innerHTML='<span class="n">'+esc(htmlDir())+'</span>\n└─ <s
 '   ├─ <span class="d">изначальные материалы/</span>\n'+(sr||'   │  └─ <span class="n">пусто</span>')+'\n'+
 '   ├─ <span class="d">готовый проект/</span>\n   │  ├─ <span class="f2">notes.chart</span> <span class="n">'+fmtB(cs)+'</span> <span class="mg">сдвиг '+sgn(offMs(s),0)+' мс</span>\n'+
 '   │  ├─ <span class="f2">song.ini</span> <span class="n">'+fmtB(is)+'</span>\n   │  ├─ <span class="f2">'+esc(an)+'</span> <span class="n">≈'+fmtB(as)+'</span>\n'+
-'   │  ├─ <span class="f2">album.'+(s.coverExt||'png')+'</span>\n   │  └─ <span class="f2">README.txt</span>\n   └─ <span class="f2">project.json</span>';
+'   │  └─ <span class="f2">album.'+(s.coverExt||'png')+'</span>\n   └─ <span class="f2">project.json</span>';
 const sl=$('#srcList');sl.innerHTML='';$('#srcCount').textContent=(s.sources||[]).length;
 if(!(s.sources||[]).length)sl.innerHTML='<div class="muted" style="font-size:11px;padding:6px">Материалов пока нет.</div>';
 (s.sources||[]).forEach((f,i)=>{const d=document.createElement('div');
@@ -1721,7 +1767,7 @@ b.onclick=async()=>{const bb=await getFile(s,f.name);if(bb)dl(f.name,bb);else to
 const x=document.createElement('button');x.className='btn xs dg';x.textContent='✕';
 x.onclick=()=>{pushH();s.sources.splice(i,1);IDB.del('f',s.id+'/'+f.name);RT.bytes.delete(s.id+'/'+f.name);touch(s);renderFolder();};
 const w=document.createElement('span');w.style.display='flex';w.style.gap='4px';w.appendChild(b);w.appendChild(x);d.appendChild(w);sl.appendChild(d);});
-$('#outList').innerHTML=[['notes.chart',cs],['song.ini',is],[an,as],['album.'+(s.coverExt||'png'),0],['README.txt',1900]]
+$('#outList').innerHTML=[['notes.chart',cs],['song.ini',is],[an,as],['album.'+(s.coverExt||'png'),0]]
 .map(r=>'<div><span>'+esc(r[0])+'</span><span>'+(r[1]?fmtB(r[1]):'генерируется')+'</span></div>').join('');
 $('#storeTable').innerHTML=[['Папка проекта',s.folder],['Корень',D.root?D.root.name:'не подключён'],['project.json',s.disk?'записан':'не записан'],
 ['localStorage',STORE],['IndexedDB',IDB.ok?'доступен':'недоступен'],['Сдвиг',sgn(offMs(s),1)+' мс']]
@@ -1771,7 +1817,7 @@ if(s.audio.kind==='guide')out.push({k:'info',t:'Выбран гайд-трек �
 if(s.prevEnd<=s.prevStart)out.push({k:'warn',t:'Превью не задано',d:'В меню будет тишина.',
 fix:{label:'Задать',fn:()=>{pushH();const st=d*.3;s.prevStart=Math.round(st*1000);s.prevEnd=Math.round(Math.min(d-.5,st+20)*1000);touch(s);renderAll();}}});
 if(n.length&&!s.notes.Hard.length&&!s.notes.Medium.length&&!s.notes.Easy.length)
-out.push({k:'info',t:'Только Expert',d:'Авто-редукция построит остальные.',fix:{label:'Построить',fn:()=>doReduce(true,true,true)}});
+out.push({k:'info',t:'Только Expert',d:'Авто-сложности построят остальные.',fix:{label:'Построить',fn:()=>doReduce(true,true,true)}});
 const off=(s.sections||[]).filter(e=>mTick(s,e.tick)%BT(s)!==0);
 if(off.length)out.push({k:'info',t:off.length+' секций не на сильной доле',d:'Выравнивание делает прогресс-бар аккуратнее.',
 fix:{label:'Выровнять',fn:()=>{pushH();s.sections.forEach(e=>e.tick=Math.round(e.tick/BT(s))*BT(s));touch(s);renderAll();}}});
@@ -1789,13 +1835,15 @@ $('#checkSum').textContent=list.filter(i=>i.k==='bad').length+' ошибок · 
 $('#checkBadge').textContent=list.filter(i=>i.k==='bad'||i.k==='warn').length;renderExpSum();}
 function renderExpSum(){const s=cur();if(!s)return;const enc=new TextEncoder();
 const an=s.audio.kind==='file'&&s.audio.name?'song.'+(s.audio.ext||'mp3'):'song.wav';
-const rows=[['notes.chart',enc.encode(buildChart(s)).length],['song.ini',enc.encode(buildIni(s)).length],[an,0],['album.'+(s.coverExt||'png'),0],['README.txt',1900]];
+const rows=[['notes.chart',enc.encode(buildChart(s)).length],['song.ini',enc.encode(buildIni(s)).length],[an,0],['album.'+(s.coverExt||'png'),0]];
 $('#expSum').innerHTML='<div style="border:0;background:none;padding:0;color:var(--grn)">'+esc(s.folder)+'/</div>'+
 rows.map(r=>'<div><span>└ '+esc(r[0])+'</span><span>'+(r[1]?fmtB(r[1]):'генерируется')+'</span></div>').join('')+
 '<div><span>живой сдвиг</span><span style="color:var(--mg)">'+sgn(offMs(s),1)+' мс</span></div>';}
-function doReduce(h,m,e){const s=cur();if(!s)return;if(!s.notes.Expert.length)return toast('Сначала заполни Expert','warn');
-pushH();const ex=baked(s,'Expert');if(h)s.notes.Hard=reduce(ex,'Hard');if(m)s.notes.Medium=reduce(ex,'Medium');if(e)s.notes.Easy=reduce(ex,'Easy');
-inval(s);renderAll();resched();toast('Упрощённые партии построены','ok');}
+function doReduce(h,m,e){const s=cur();if(!s)return;if(!s.notes.Expert.length)return toast('Сначала заполните Expert','warn');
+pushH();const gd=genDiffs(s);if(h)s.notes.Hard=gd.Hard;if(m)s.notes.Medium=gd.Medium;if(e)s.notes.Easy=gd.Easy;
+inval(s);renderAll();resched();
+const parts=[];if(h)parts.push('Hard '+gd.Hard.length);if(m)parts.push('Medium '+gd.Medium.length);if(e)parts.push('Easy '+gd.Easy.length);
+toast(parts.length?'Партии построены: '+parts.join(' · '):'Партии построены','ok');}
 function renderAll(){renderShell();renderLib();renderTop();renderStats();renderStorage();syncCtl();syncHist();renderPads();renderPadMap();
 if(hasP()){renderSong();renderTxt();renderCheck();renderHW();if(ui.tab==='diff')renderDiff();
 if(ui.tab==='folder')renderFolder();if(ui.tab==='sync')renderSync();}wdirty=true;}
@@ -1808,11 +1856,10 @@ if(b)f.push({name:s.folder+'/song.'+(s.audio.ext||'mp3'),data:b});
 else f.push({name:s.folder+'/АУДИО-НУЖНО-ДОБАВИТЬ.txt',data:enc.encode('Положите сюда '+s.audio.name+' как song.'+(s.audio.ext||'mp3')+'.\r\n')});}
 else{let b=validBuf(s);if(!b)b=await prepare(s);if(b)f.push({name:s.folder+'/song.wav',data:wav(b)});}
 const cov=await coverBytes(s);if(cov)f.push({name:s.folder+'/album.'+(s.coverExt||'png'),data:cov});
-f.push({name:s.folder+'/README.txt',data:enc.encode(readme(s))});return f;}
+return f;}
 async function treeFiles(s){const enc=new TextEncoder(),f=[],base=s.folder+'/';
-f.push({name:base+'project.json',data:enc.encode(JSON.stringify(s,null,2))});let any=false;
-for(const src of (s.sources||[])){const b=await getFile(s,src.name);if(b){f.push({name:base+'изначальные материалы/'+src.name,data:b});any=true;}}
-if(!any)f.push({name:base+'изначальные материалы/README.txt',data:enc.encode('Складывай сюда исходники.\r\n')});
+f.push({name:base+'project.json',data:enc.encode(JSON.stringify(s,null,2))});
+for(const src of (s.sources||[])){const b=await getFile(s,src.name);if(b)f.push({name:base+'изначальные материалы/'+src.name,data:b});}
 const ready=await dlcFiles(s);ready.forEach(r=>f.push({name:base+'готовый проект/'+r.name.split('/').slice(1).join('/'),data:r.data}));return f;}
 async function exportZip(list){if(!list.length)return toast('Нет проектов','warn');const btn=$('#btnExport');btn.textContent='Сборка…';
 try{let files=[];for(const s of list)files=files.concat(await dlcFiles(s));
@@ -1828,7 +1875,7 @@ dl(name,blob);toast('Структура собрана: '+fmtB(blob.size),'ok');
 function selectSong(id){if(A.on)pause();S.cur=id;SEL=[];H.u.length=0;H.r.length=0;A.warn='';
 const s=cur(),f=s&&s.notes.Expert.length?eff(s,s.notes.Expert[0].t):0;
 ui.editTick=f;ui.editPos=s?t2s(s,f):0;wdirty=true;tdirty.c=false;tdirty.i=false;
-renderAll();save();if(s)prepare(s);}
+renderAll();save();if(s){prepare(s);ensureCover(s).then(()=>{renderLib();renderSong();});}}
 function newProject(){modal('Новый проект',
 '<div class="g2"><div class="f"><span class="lbl">Название</span><input class="inp" id="npName" value="Моя песня"></div>'+
 '<div class="f"><span class="lbl">Артист</span><input class="inp" id="npArtist" value="Мой проект"></div>'+
@@ -1948,6 +1995,10 @@ s.cover=f.name;s.coverExt=ext(f.name)==='jpg'?'jpg':ext(f.name);
 const old=RT.cov.get(s.id);if(old){try{URL.revokeObjectURL(old);}catch(e){}}
 RT.cov.set(s.id,URL.createObjectURL(new Blob([bytes],{type:f.type||'image/png'})));
 touch(s);renderSong();renderLib();renderFolder();toast('Обложка загружена','ok');}
+async function ensureCover(s){if(!s||!s.cover||RT.cov.has(s.id))return;
+const bb=await getFile(s,s.cover);if(!bb||RT.cov.has(s.id))return;
+const mime=s.coverExt==='jpg'?'image/jpeg':'image/'+(s.coverExt||'png');
+RT.cov.set(s.id,URL.createObjectURL(new Blob([bb],{type:mime})));}
 $('#fAudio').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
 $('#fCover').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
 $('#fImport').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
@@ -2306,9 +2357,10 @@ function quickFill(){const s=cur();if(!s)return toast('Сначала созда
 const gen=genPattern('rock8',8,0,rng32(7),.5),m=new Map();
 s.notes[ui.diff].forEach(x=>m.set(nk(x),x));gen.forEach(x=>m.set(nk(x),x));
 s.notes[ui.diff]=sortN(Array.from(m.values()));
-if(!s.notes.Hard.length)s.notes.Hard=reduce(s.notes.Expert,'Hard');
-if(!s.notes.Medium.length)s.notes.Medium=reduce(s.notes.Expert,'Medium');
-if(!s.notes.Easy.length)s.notes.Easy=reduce(s.notes.Expert,'Easy');
+const gd=genDiffs(s);
+if(!s.notes.Hard.length)s.notes.Hard=gd.Hard;
+if(!s.notes.Medium.length)s.notes.Medium=gd.Medium;
+if(!s.notes.Easy.length)s.notes.Easy=gd.Easy;
 s.audio.bars=Math.max(s.audio.bars||32,16);refreshGuide(s);inval(s);renderAll();resched();seek(0);toast('8 тактов грува готовы — жмите ▶','ok');}
 $('#btnQuickFill').onclick=quickFill;
 $('#genDens').addEventListener('input',()=>$('#densOut').textContent=$('#genDens').value+'%');
@@ -2543,9 +2595,8 @@ const b=$('#btnSound');b.classList.toggle('on',!ui.muted);b.classList.toggle('of
 b.innerHTML=(ui.muted?'🔇':'🔊')+'<span>'+(ui.muted?'Звук выкл':'Звук вкл')+'</span>';
 syncTr();requestAnimationFrame(loop);
 await IDB.open();await restoreRoot();renderStorage();
+await Promise.all(S.songs.map(s=>ensureCover(s)));
 if(hasP()){const s=cur();prepare(s);
-for(const f of (s.sources||[]))if(f.kind==='image'&&s.cover===f.name){const bb=await getFile(s,f.name);
-if(bb&&!RT.cov.has(s.id))RT.cov.set(s.id,URL.createObjectURL(new Blob([bb])));}
 renderLib();renderSong();renderSource();}
 setTimeout(()=>$('#boot').classList.add('off'),480);
 setTimeout(()=>{if(!S.songs.length)toast('Встроенных песен нет. Перетащите .chart, .mid или mp3 — или создайте проект.','ok');

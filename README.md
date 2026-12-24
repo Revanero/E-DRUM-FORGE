@@ -88,8 +88,7 @@ E-DRUM FORGE.html
    │  ├─ notes.chart
    │  ├─ song.ini
    │  ├─ song.mp3
-   │  ├─ album.png
-   │  └─ README.txt
+   │  └─ album.png
    └─ project.json             # project metadata for the studio
 ```
 
@@ -156,3 +155,7 @@ When contributing code, keep the single-file, no-build architecture and respect 
 ## Disclaimer
 
 E-DRUM FORGE is an independent, unofficial project. It is not associated with, sponsored by, or endorsed by Clone Hero or its developers. All game names and trademarks belong to their respective owners. Clone Hero is referenced only to describe the DLC format this tool produces.
+
+---
+
+This application was created with the help of artificial intelligence.
