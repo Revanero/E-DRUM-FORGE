@@ -702,8 +702,8 @@ background:linear-gradient(100deg,rgba(255,45,149,.14),rgba(124,58,237,.13) 45%,
       <div class="pane" data-pane="check"><div class="sp2">
         <div class="card"><div class="ch"><span class="dot"></span><h3>Валидация DLC</h3><span class="sp" id="checkSum">—</span></div><div class="cb" id="checkList"></div></div>
         <div class="grid2">
-          <div class="card"><div class="ch"><span class="dot" style="background:var(--yel);box-shadow:0 0 10px var(--yel)"></span><h3>Авто-редукция</h3></div>
-            <div class="cb"><p class="muted" style="margin:0;font-size:11.5px">Из Expert строятся Hard / Medium / Easy.</p>
+          <div class="card"><div class="ch"><span class="dot" style="background:var(--yel);box-shadow:0 0 10px var(--yel)"></span><h3>Авто-сложности</h3></div>
+            <div class="cb"><p class="muted" style="margin:0;font-size:11.5px">Из Expert строятся Hard / Medium / Easy с учётом размера, темпа и грува.</p>
               <div class="row wrap"><label class="sw"><input type="checkbox" id="rH" checked><i></i>Hard</label><label class="sw"><input type="checkbox" id="rM" checked><i></i>Medium</label><label class="sw"><input type="checkbox" id="rE" checked><i></i>Easy</label></div>
               <button class="btn acc w" id="btnReduce">Построить партии</button></div></div>
           <div class="card"><div class="ch"><span class="dot" style="background:var(--grn);box-shadow:0 0 10px var(--grn)"></span><h3>Состав DLC</h3></div>
@@ -1001,10 +1001,51 @@ function addN(s,d,n,h){if(!s)return;const a=s.notes[d],i=a.findIndex(o=>o.t===n.
 if(i>=0){a[i].c=n.c?1:0;a[i].v=n.v==null?.9:n.v;}else a.push({t:Math.max(0,Math.round(n.t)),l:n.l,c:n.c?1:0,v:n.v==null?.9:n.v});
 sortN(a);if(h!==false)pushH();inval(s);}
 function vel(l,c,slot){if(l===0)return 1;if(c&&l===4)return 1;if(l===1)return .95;return slot%2?.62:.85;}
-function reduce(src,lv){return dedupe(src.filter(n=>{const q=((n.t%TPQ)+TPQ)%TPQ,e=((n.t%96)+96)%96,b=((n.t%BAR)+BAR)%BAR;
-if(lv==='Hard')return n.l===0?e===0:q%96===0;if(lv==='Medium')return q===0;
-if(lv==='Easy'){if(n.l===0)return b===0||b===TPQ*2;if(n.l===1)return b===TPQ||b===TPQ*3;return n.l===4&&n.c===1&&n.t%(BAR*4)===0;}return true;})
-.map(n=>({t:n.t,l:n.l,c:lv==='Easy'?0:n.c,v:n.v})));}
+function diffCtx(s){const ex=s.notes.Expert;if(!ex.length)return null;
+const byT=new Map();ex.forEach(n=>{if(!byT.has(n.t))byT.set(n.t,[]);byT.get(n.t).push(n);});
+const secs=(s.sections||[]).map(e=>mTick(s,e.tick)).sort((a,b)=>a-b);
+const ticks=[];
+for(const [t,ns] of byT){const et=eff(s,t),q=tsAt(s,et),bs=q.pos+Math.floor(Math.max(0,et-q.pos)/q.bl)*q.bl,bl=q.bl,beat=bl/q.num,pos=et-bs,bi=Math.floor(pos/beat),pb=pos-bi*beat,sec=t2s(s,et),bar=barOf(s,et),barSec=t2s(s,bs+bl)-t2s(s,bs);
+let cls,mw;const tol=12;
+if(pos<=tol){cls=0;mw=100;}else if(pb<=tol||beat-pb<=tol){cls=1;mw=80;}else if(Math.abs(pb-beat/2)<=tol){cls=2;mw=55;}else if(Math.abs(pb-beat/4)<=tol||Math.abs(pb-3*beat/4)<=tol){cls=3;mw=30;}else{cls=4;mw=18;}
+const kick=ns.some(n=>n.l===0),snare=ns.some(n=>n.l===1),nk=ns.filter(n=>n.l>=1&&n.l<=4),chord=nk.length>=2,cym=nk.some(n=>n.c),tom=nk.some(n=>n.l>=2&&!n.c);
+let ph=0;for(let i=0;i<secs.length;i++)if(et>=secs[i])ph=i+1;if(!secs.length)ph=Math.floor((bar-1)/4);
+ticks.push({t,et,sec,bar,bs,bl,beat,bi,cls,mw,kick,snare,chord,cym,tom,ns,ph,barSec});}
+ticks.sort((a,b)=>a.et-b.et);
+const barTicks=new Map();ticks.forEach(x=>barTicks.set(x.bar,(barTicks.get(x.bar)||0)+1));
+const phSnare=new Map();ticks.forEach(x=>{if(x.snare&&x.cls<=1){const k=x.ph+':'+x.bi;phSnare.set(k,(phSnare.get(k)||0)+1);}});
+const byPh=new Map();for(const [k,c] of phSnare){const p=+k.split(':')[0],b=+k.split(':')[1];if(!byPh.has(p))byPh.set(p,[]);byPh.get(p).push({b,c});}
+const back=new Set();for(const [p,arr] of byPh){arr.sort((a,b)=>b.c-a.c);arr.slice(0,2).forEach(x=>back.add(p+':'+x.b));}
+const phBars=new Map();ticks.forEach(x=>{if(!phBars.has(x.ph))phBars.set(x.ph,new Map());const m=phBars.get(x.ph);m.set(x.bar,(m.get(x.bar)||0)+1);});
+const fill=new Set();for(const [p,m] of phBars){const cs=[...m.values()].sort((a,b)=>a-b),med=cs[Math.floor(cs.length/2)]||1;for(const [bar,c] of m)if(c>med*1.4&&c>=4)fill.add(bar);}
+const secFirst=new Set();for(const st of secs){const x=ticks.find(y=>y.et>=st);if(x)secFirst.add(x.t);}
+ticks.forEach(x=>{let p=x.mw;if(x.snare)p+=40;if(x.chord)p+=35;if(x.cym&&x.cls===0)p+=25;if(x.kick&&!x.snare&&!x.cym&&!x.tom)p-=10;if(x.cls===0&&x.kick)p+=15;if(secFirst.has(x.t))p+=30;if(fill.has(x.bar))p+=10;if(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi))p+=15;const mv=Math.max(...x.ns.map(n=>n.v||0));p+=(mv-.8)*20;x.p=p;x.fill=fill.has(x.bar);x.mand=x.cls===0||secFirst.has(x.t)||(x.snare&&x.cls<=1&&back.has(x.ph+':'+x.bi));});
+return{ticks,barTicks};}
+function diffPick(ctx,lv){const ratio={Hard:.74,Medium:.52,Easy:.31}[lv],gap={Hard:.08,Medium:.11,Easy:.20}[lv],ticks=ctx.ticks;
+const quota=new Map();for(const [bar,c] of ctx.barTicks){const x=ticks.find(y=>y.bar===bar),max=Math.floor((x?x.barSec:1)/gap)+1;quota.set(bar,Math.max(1,Math.min(Math.round(c*ratio),max)));}
+const sel=[],ss=[],cnt=new Map(),set=new Set();
+const bis=v=>{let l=0,r=ss.length;while(l<r){const m=(l+r)>>1;if(ss[m]<v)l=m+1;else r=m;}return l;};
+const ok=(x,free)=>{const i=bis(x.sec),p=i>0?ss[i-1]:-1e9,n=i<ss.length?ss[i]:1e9;if(x.sec-p<gap-1e-6||n-x.sec<gap-1e-6)return false;if(!free&&(cnt.get(x.bar)||0)>=quota.get(x.bar))return false;return true;};
+const add=x=>{const i=bis(x.sec);sel.splice(i,0,x);ss.splice(i,0,x.sec);cnt.set(x.bar,(cnt.get(x.bar)||0)+1);set.add(x.t);};
+ticks.filter(x=>x.mand).sort((a,b)=>b.p-a.p).forEach(x=>{if(ok(x,x.cls===0))add(x);});
+for(const [bar] of ctx.barTicks){if(!(cnt.get(bar)||0)){const x=ticks.filter(y=>y.bar===bar).sort((a,b)=>b.p-a.p)[0];if(x&&ok(x,true))add(x);}}
+ticks.filter(x=>!set.has(x.t)).sort((a,b)=>b.p-a.p).forEach(x=>{if(ok(x,false))add(x);});
+return sel;}
+function diffVoices(lv,sel){const out=[];
+const best=(arr,x)=>{const c=arr.filter(n=>n.c),t=arr.filter(n=>!n.c);
+if(c.length)return x.cls===0?(c.find(n=>n.l===4)||c.find(n=>n.l===3)||c[0]):(c.find(n=>n.l===3)||c.find(n=>n.l===4)||c[0]);
+return t.length?t[0]:null;};
+for(const x of sel){const ns=x.ns,kick=ns.find(n=>n.l===0),nk=ns.filter(n=>n.l>=1&&n.l<=4),sn=nk.find(n=>n.l===1),oth=nk.filter(n=>n.l!==1);
+let voices=[];
+if(lv==='Easy'){voices=sn?[sn]:(nk.length?[best(nk,x)].filter(Boolean):[]);}
+else{if(sn)voices.push(sn);const cap=lv==='Hard'?2:(x.chord?2:1);
+if(oth.length&&voices.length<cap){const b=best(oth,x);if(b&&(lv==='Hard'||b.c||x.fill))voices.push(b);}
+if(!sn&&!voices.length&&nk.length){const b=best(nk,x);if(b)voices.push(b);}}
+let ik=false;if(kick){if(lv==='Hard')ik=x.cls<=2||x.chord||x.fill;else if(lv==='Medium')ik=x.cls<=1||(x.cls===2&&x.chord);else ik=x.cls===0;}
+if(ik)out.push(kick);voices.forEach(n=>out.push(n));}
+return dedupe(out);}
+function genDiff(s,lv){const ctx=diffCtx(s);return ctx?diffVoices(lv,diffPick(ctx,lv)):[];}
+function genDiffs(s){const ctx=diffCtx(s);if(!ctx)return{Hard:[],Medium:[],Easy:[]};const o={};['Hard','Medium','Easy'].forEach(lv=>o[lv]=diffVoices(lv,diffPick(ctx,lv)));return o;}
 function syncHist(){const u=H.u.length>0,r=H.r.length>0;
 const set=(id,on)=>{const b=$(id);if(b)b.disabled=!on;};
 set('#btnUndo',u);set('#btnUndoTop',u);set('#btnRedo',r);set('#btnRedoTop',r);}
@@ -1091,10 +1132,10 @@ conf.push({tick:arr[0].tick,lane:arr[0].lane,notes:arr.map(h=>h.midi),pick:p.mid
 let v=p.v;if(oh==='accent'&&arr.some(h=>h.midi===46))v=1;
 out.push({t:qMus(p.tick),l:p.lane,c:p.cym,v});});
 return{notes:dedupe(out),conflicts:conf};}
-function applyMidi(s,m,res){s.notes.Expert=res.notes;s.notes.Hard=reduce(res.notes,'Hard');
-s.notes.Medium=reduce(res.notes,'Medium');s.notes.Easy=reduce(res.notes,'Easy');
+function applyMidi(s,m,res){s.notes.Expert=res.notes;
 s.tempo=m.tempo;s.ts=m.ts;s.tsNum=m.ts[0].num;s.tsDen=m.ts[0].den;s.bpm=m.tempo[m.tempo.length-1].bpm;
 if(m.markers.length)s.sections=m.markers.map(x=>({tick:x.tick,name:x.name}));
+const gd=genDiffs(s);s.notes.Hard=gd.Hard;s.notes.Medium=gd.Medium;s.notes.Easy=gd.Easy;
 s.source='midi';
 const last=res.notes.length?res.notes[res.notes.length-1].t:0;
 s.audio.bars=Math.max(s.audio.bars||32,Math.ceil(last/BT(s))+4);}
@@ -1771,7 +1812,7 @@ if(s.audio.kind==='guide')out.push({k:'info',t:'Выбран гайд-трек �
 if(s.prevEnd<=s.prevStart)out.push({k:'warn',t:'Превью не задано',d:'В меню будет тишина.',
 fix:{label:'Задать',fn:()=>{pushH();const st=d*.3;s.prevStart=Math.round(st*1000);s.prevEnd=Math.round(Math.min(d-.5,st+20)*1000);touch(s);renderAll();}}});
 if(n.length&&!s.notes.Hard.length&&!s.notes.Medium.length&&!s.notes.Easy.length)
-out.push({k:'info',t:'Только Expert',d:'Авто-редукция построит остальные.',fix:{label:'Построить',fn:()=>doReduce(true,true,true)}});
+out.push({k:'info',t:'Только Expert',d:'Авто-сложности построят остальные.',fix:{label:'Построить',fn:()=>doReduce(true,true,true)}});
 const off=(s.sections||[]).filter(e=>mTick(s,e.tick)%BT(s)!==0);
 if(off.length)out.push({k:'info',t:off.length+' секций не на сильной доле',d:'Выравнивание делает прогресс-бар аккуратнее.',
 fix:{label:'Выровнять',fn:()=>{pushH();s.sections.forEach(e=>e.tick=Math.round(e.tick/BT(s))*BT(s));touch(s);renderAll();}}});
@@ -1793,9 +1834,11 @@ const rows=[['notes.chart',enc.encode(buildChart(s)).length],['song.ini',enc.enc
 $('#expSum').innerHTML='<div style="border:0;background:none;padding:0;color:var(--grn)">'+esc(s.folder)+'/</div>'+
 rows.map(r=>'<div><span>└ '+esc(r[0])+'</span><span>'+(r[1]?fmtB(r[1]):'генерируется')+'</span></div>').join('')+
 '<div><span>живой сдвиг</span><span style="color:var(--mg)">'+sgn(offMs(s),1)+' мс</span></div>';}
-function doReduce(h,m,e){const s=cur();if(!s)return;if(!s.notes.Expert.length)return toast('Сначала заполни Expert','warn');
-pushH();const ex=baked(s,'Expert');if(h)s.notes.Hard=reduce(ex,'Hard');if(m)s.notes.Medium=reduce(ex,'Medium');if(e)s.notes.Easy=reduce(ex,'Easy');
-inval(s);renderAll();resched();toast('Упрощённые партии построены','ok');}
+function doReduce(h,m,e){const s=cur();if(!s)return;if(!s.notes.Expert.length)return toast('Сначала заполните Expert','warn');
+pushH();const gd=genDiffs(s);if(h)s.notes.Hard=gd.Hard;if(m)s.notes.Medium=gd.Medium;if(e)s.notes.Easy=gd.Easy;
+inval(s);renderAll();resched();
+const parts=[];if(h)parts.push('Hard '+gd.Hard.length);if(m)parts.push('Medium '+gd.Medium.length);if(e)parts.push('Easy '+gd.Easy.length);
+toast(parts.length?'Партии построены: '+parts.join(' · '):'Партии построены','ok');}
 function renderAll(){renderShell();renderLib();renderTop();renderStats();renderStorage();syncCtl();syncHist();renderPads();renderPadMap();
 if(hasP()){renderSong();renderTxt();renderCheck();renderHW();if(ui.tab==='diff')renderDiff();
 if(ui.tab==='folder')renderFolder();if(ui.tab==='sync')renderSync();}wdirty=true;}
@@ -2306,9 +2349,10 @@ function quickFill(){const s=cur();if(!s)return toast('Сначала созда
 const gen=genPattern('rock8',8,0,rng32(7),.5),m=new Map();
 s.notes[ui.diff].forEach(x=>m.set(nk(x),x));gen.forEach(x=>m.set(nk(x),x));
 s.notes[ui.diff]=sortN(Array.from(m.values()));
-if(!s.notes.Hard.length)s.notes.Hard=reduce(s.notes.Expert,'Hard');
-if(!s.notes.Medium.length)s.notes.Medium=reduce(s.notes.Expert,'Medium');
-if(!s.notes.Easy.length)s.notes.Easy=reduce(s.notes.Expert,'Easy');
+const gd=genDiffs(s);
+if(!s.notes.Hard.length)s.notes.Hard=gd.Hard;
+if(!s.notes.Medium.length)s.notes.Medium=gd.Medium;
+if(!s.notes.Easy.length)s.notes.Easy=gd.Easy;
 s.audio.bars=Math.max(s.audio.bars||32,16);refreshGuide(s);inval(s);renderAll();resched();seek(0);toast('8 тактов грува готовы — жмите ▶','ok');}
 $('#btnQuickFill').onclick=quickFill;
 $('#genDens').addEventListener('input',()=>$('#densOut').textContent=$('#genDens').value+'%');
